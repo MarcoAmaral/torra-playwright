@@ -7,7 +7,7 @@ import {
   type SandboxDto,
 } from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
-import { rateLimitProblem, type SeenResponse } from './guards/rate-limit.js';
+import { checkNoRetry, rateLimitProblem, type SeenResponse } from './guards/rate-limit.js';
 
 interface Fixtures {
   sandbox: string;
@@ -38,7 +38,8 @@ export const test = base.extend<Fixtures>({
   },
 
   // eslint-disable-next-line no-empty-pattern
-  ownSandbox: async ({}, use) => {
+  ownSandbox: async ({}, use, testInfo) => {
+    checkNoRetry(testInfo.retry);
     const sandbox = await createCleanSandbox(requireCleanKey());
     await use(sandbox);
     await releaseSandbox(sandbox.id);

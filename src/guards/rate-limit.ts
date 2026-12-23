@@ -13,3 +13,11 @@ export function rateLimitProblem(responses: ReadonlyArray<SeenResponse>): string
   }
   return undefined;
 }
+
+export function checkNoRetry(retry: number): void {
+  if (retry > 0) {
+    throw new Error(
+      'This test creates a sandbox and must not retry. Put it in a file with test.describe.configure({ retries: 0 }).',
+    );
+  }
+}

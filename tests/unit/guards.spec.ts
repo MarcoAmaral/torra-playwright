@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { rateLimitProblem } from '../../src/guards/rate-limit.js';
+import { checkNoRetry, rateLimitProblem } from '../../src/guards/rate-limit.js';
 
 test(
   'rateLimitProblem is undefined when no API response was a 429',
@@ -41,5 +41,18 @@ test(
       { method: 'GET', url: 'https://example.test/torra/img/prod-x.svg', status: 429 },
     ]);
     expect(problem).toBeUndefined();
+  },
+);
+
+test(
+  'checkNoRetry passes on the first attempt and throws on a retry',
+  {
+    tag: ['@regression', '@unit', '@p1', '@automated'],
+  },
+  () => {
+    expect(() => checkNoRetry(0)).not.toThrow();
+    expect(() => checkNoRetry(1)).toThrow(
+      'This test creates a sandbox and must not retry. Put it in a file with test.describe.configure({ retries: 0 }).',
+    );
   },
 );
