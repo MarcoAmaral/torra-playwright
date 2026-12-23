@@ -15,6 +15,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       HAS_CLEAN_KEY: ${{ secrets.TORRA_CLEAN_KEY != '' }}
     steps:
