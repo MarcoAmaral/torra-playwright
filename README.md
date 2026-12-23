@@ -20,7 +20,7 @@ document, and a CI step fails when that document changes, so the suite never dri
 
 ```bash
 npm ci
-npx playwright install chromium
+npx playwright install --with-deps chromium
 TORRA_CLEAN_KEY=... npm run test:smoke   # smoke suite, needs the key
 npm run test:unit                        # no key needed, no network
 ```
@@ -32,10 +32,13 @@ Other scripts: `npm test` (everything), `npm run lint`, `npm run typecheck`, `np
 ## How it is built
 
 - **Sandboxes.** Torra gives each tester a sandbox with its own data. Global setup creates a pool of 3 clean
-  sandboxes; each test is assigned one through the `X-Torra-Sandbox` header (an auto fixture), so tests do not share
-  state and the run stays inside Torra's rate limits. A test that needs a fresh sandbox asks for the `ownSandbox` fixture.
-- **Limits to respect.** 10 new sandboxes per IP per clock hour (one run creates 4) and 60 requests per minute per
-  sandbox.
+  sandboxes; each test is assigned one through the `X-Torra-Sandbox` header (an auto fixture). Tests that only read
+  share a pool sandbox, which keeps the run inside Torra's rate limits; a test that changes data, release or mode asks
+  for the `ownSandbox` fixture, a sandbox of its own. Every sandbox the run made is switched back to standard mode at
+  the end, so no id left in a report or a trace opens clean mode.
+- **Limits to respect.** 10 new sandboxes per IP per clock hour (a run makes 4, or 5 if the clean-key test is
+  retried), 60 requests per minute per sandbox, and 60 requests per minute per IP for requests without a sandbox
+  (health, releases, the docs).
 - **Page objects.** UI tests use page objects that hold the locators and actions and never assert. Locators are roles,
   labels and test ids, never CSS structure.
 - **Typed API.** `src/api/schema.d.ts` is generated from the OpenAPI document with `openapi-typescript`.
