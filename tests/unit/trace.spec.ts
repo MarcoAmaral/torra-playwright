@@ -93,6 +93,16 @@ test(
 );
 
 test(
+  'parseBasisIds reads a feature name that holds a digit',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  () => {
+    const markdown = '- **V10-A11Y-01** Every page meets WCAG 2.2 AA.';
+
+    expect(parseBasisIds(markdown)).toEqual(['V10-A11Y-01']);
+  },
+);
+
+test(
   'specCaseIds finds ids at the start of test titles only',
   { tag: ['@regression', '@unit', '@p1', '@automated'] },
   () => {

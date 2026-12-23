@@ -79,7 +79,7 @@ export function parseCases(markdown: string, file: string): TestCase[] {
 }
 
 export function parseBasisIds(markdown: string): string[] {
-  return [...markdown.matchAll(/^- \*\*(V\d+-[A-Z]+-\d+)\*\*/gm)].flatMap(
+  return [...markdown.matchAll(/^- \*\*(V\d+-[A-Z][A-Z0-9]*-\d+)\*\*/gm)].flatMap(
     (match) => match[1] ?? [],
   );
 }
