@@ -16,14 +16,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      TORRA_CLEAN_KEY: ${{ secrets.TORRA_CLEAN_KEY }}
+      HAS_CLEAN_KEY: ${{ secrets.TORRA_CLEAN_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
@@ -32,10 +32,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:unit
       - name: Note that the smoke suite is skipped
-        if: env.TORRA_CLEAN_KEY == ''
+        if: env.HAS_CLEAN_KEY != 'true'
         run: echo "::notice::Smoke suite skipped because the TORRA_CLEAN_KEY secret is not available (forks and pull requests from forks do not get secrets)."
       - name: Smoke suite
-        if: env.TORRA_CLEAN_KEY != ''
+        if: env.HAS_CLEAN_KEY == 'true'
+        env:
+          TORRA_CLEAN_KEY: ${{ secrets.TORRA_CLEAN_KEY }}
         run: npm run test:smoke
       - uses: actions/upload-artifact@v7
         if: always()
