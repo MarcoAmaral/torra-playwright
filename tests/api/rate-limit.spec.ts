@@ -25,9 +25,16 @@ async function sendUntilNotOk(client: APIRequestContext): Promise<APIResponse> {
 test.describe.configure({ retries: 0 });
 test.use({ expectsRateLimit: true });
 
-test(
+test.fixme(
   'TC-TORRA-200 the 61st request in a minute is refused',
-  { tag: ['@regression', '@api', '@p1', '@automated', '@sandbox', '@slow'] },
+  {
+    tag: ['@regression', '@api', '@p1', '@deferred', '@sandbox', '@slow'],
+    annotation: {
+      type: 'fixme',
+      description:
+        "Deferred: the hosting platform's bot protection challenges this many requests from one address before the shop's own limit is reached; needs an environment without it.",
+    },
+  },
   async ({ api, apiResponses, ownSandbox, playwright }) => {
     test.setTimeout(150_000);
     const client = recordResponses(
