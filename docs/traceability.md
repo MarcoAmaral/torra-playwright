@@ -36,6 +36,7 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-COFFEE-05 | TC-TORRA-057 | Odd coffee ids show the not-found page | Error guessing | @regression @e2e @p1 @automated @coffee | tests/ui/coffee.spec.ts |
 | V10-COFFEE-01 | TC-TORRA-058 | All coffees goes back to the shop | Use case | @regression @e2e @p3 @automated @coffee | tests/ui/coffee.spec.ts |
 | V10-COFFEE-02 | TC-TORRA-059 | A sold-out coffee says so on its page | Equivalence partitioning | @regression @e2e @p2 @automated @coffee | tests/ui/coffee.spec.ts |
+| V10-COFFEE-05 | TC-TORRA-060 | A null byte in a coffee address is refused, never a server error | Error guessing | @regression @api @p2 @automated @coffee | tests/api/coffee-address.spec.ts |
 | V10-PLATFORM-01 | TC-TORRA-110 | The health endpoint reports ok | Use case | @smoke @api @p0 @automated @platform | tests/api/health.spec.ts |
 | V10-PLATFORM-02 | TC-TORRA-111 | The releases list names a shipped latest release | Use case | @smoke @api @p0 @automated @platform | tests/api/releases.spec.ts |
 | V10-SANDBOX-01 | TC-TORRA-120 | A pool sandbox is clean and on v1.0 | Equivalence partitioning | @smoke @api @p0 @automated @sandbox | tests/api/sandbox.spec.ts |

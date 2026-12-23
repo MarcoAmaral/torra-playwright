@@ -130,7 +130,6 @@ test(
 const oddIds: [string, string][] = [
   ['NOPE', 'NOPE'],
   ['300 letters', 'a'.repeat(300)],
-  ['a null byte', '%00'],
   ['an encoded accent', 'S%C3%A3o'],
 ];
 

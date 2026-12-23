@@ -77,7 +77,7 @@
 - **Tags:** @regression @e2e @p1 @automated @coffee
 - **Spec:** tests/ui/coffee.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
-- **Steps:** 1. Open /torra/coffee/ with each id: NOPE, 300 letters a, %00, S%C3%A3o.
+- **Steps:** 1. Open /torra/coffee/ with each id: NOPE, 300 letters a, S%C3%A3o.
 - **Expected:** Each shows the "Page not found" heading.
 
 ### TC-TORRA-058 All coffees goes back to the shop
@@ -99,3 +99,13 @@
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open São Paulo Catuaí.
 - **Expected:** The page says "Sold out".
+
+### TC-TORRA-060 A null byte in a coffee address is refused, never a server error
+
+- **Basis:** V10-COFFEE-05
+- **Technique:** Error guessing
+- **Tags:** @regression @api @p2 @automated @coffee
+- **Spec:** tests/api/coffee-address.spec.ts
+- **Preconditions:** A clean v1.0 sandbox.
+- **Steps:** 1. Request GET /torra/coffee/%00.
+- **Expected:** The platform answers 400 before the shop runs, so the shop's own not-found page cannot appear.
