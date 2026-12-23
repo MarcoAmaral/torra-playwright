@@ -52,5 +52,14 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-DOCS-01 | TC-TORRA-103 | Swagger UI opens | Use case | @regression @e2e @p3 @automated @docs | tests/ui/api-docs.spec.ts |
 | V10-PLATFORM-01 | TC-TORRA-110 | The health endpoint reports ok | Use case | @smoke @api @p0 @automated @platform | tests/api/health.spec.ts |
 | V10-PLATFORM-02 | TC-TORRA-111 | The releases list names a shipped latest release | Use case | @smoke @api @p0 @automated @platform | tests/api/releases.spec.ts |
+| V10-PLATFORM-03 | TC-TORRA-112 | v1.0 is shipped | Equivalence partitioning | @regression @api @p1 @automated @platform | tests/api/releases.spec.ts |
 | V10-SANDBOX-01 | TC-TORRA-120 | A pool sandbox is clean and on v1.0 | Equivalence partitioning | @smoke @api @p0 @automated @sandbox | tests/api/sandbox.spec.ts |
 | V10-SANDBOX-02 | TC-TORRA-121 | Changing the mode without the clean key is refused | Error guessing | @smoke @api @p0 @automated @sandbox | tests/api/sandbox.spec.ts |
+| V10-PRODUCTS-01 | TC-TORRA-140 | The catalogue lists seven coffees | Equivalence partitioning | @smoke @api @p0 @automated @products | tests/api/products.spec.ts |
+| V10-PRODUCTS-02 | TC-TORRA-141 | Each roast filter returns its coffees | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
+| V10-PRODUCTS-02 | TC-TORRA-142 | Each origin filter returns its coffees | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
+| V10-PRODUCTS-02 | TC-TORRA-143 | Each brew-method filter returns its coffees | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
+| V10-PRODUCTS-03 | TC-TORRA-144 | Unknown filter values are refused | Equivalence partitioning | @regression @api @p2 @automated @products | tests/api/products.spec.ts |
+| V10-PRODUCTS-04 | TC-TORRA-145 | A coffee by id | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
+| V10-PRODUCTS-04 | TC-TORRA-146 | Odd ids are not found | Error guessing | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
+| V10-PRODUCTS-05 | TC-TORRA-147 | Every image is served | Equivalence partitioning | @regression @api @p2 @automated @products | tests/api/products.spec.ts |

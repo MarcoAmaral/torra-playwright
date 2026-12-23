@@ -18,4 +18,14 @@
 - **Spec:** tests/api/releases.spec.ts
 - **Preconditions:** None.
 - **Steps:** 1. GET /torra/api/releases.
-- **Expected:** Status 200. The release named as latest is listed with shipped true, and so is v1.0.
+- **Expected:** Status 200, a body matching ReleasesDto, and the release named as latest listed with shipped true.
+
+### TC-TORRA-112 v1.0 is shipped
+
+- **Basis:** V10-PLATFORM-03
+- **Technique:** Equivalence partitioning
+- **Tags:** @regression @api @p1 @automated @platform
+- **Spec:** tests/api/releases.spec.ts
+- **Preconditions:** None.
+- **Steps:** 1. GET /torra/api/releases.
+- **Expected:** Status 200 and the releases include v1.0 with shipped true.
