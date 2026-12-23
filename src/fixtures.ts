@@ -8,6 +8,7 @@ import {
 } from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
 import {
+  challengeProblem,
   checkNoRetry,
   rateLimitProblem,
   recordResponses,
@@ -79,12 +80,13 @@ export const test = base.extend<Fixtures>({
           method: response.request().method(),
           url: response.url(),
           status: response.status(),
+          mitigated: response.headers()['x-vercel-mitigated'],
         });
       });
       await use();
-      expect(
-        expectsRateLimit ? undefined : rateLimitProblem([...seen, ...apiResponses]),
-      ).toBeUndefined();
+      const all = [...seen, ...apiResponses];
+      expect(challengeProblem(all)).toBeUndefined();
+      expect(expectsRateLimit ? undefined : rateLimitProblem(all)).toBeUndefined();
     },
     { auto: true },
   ],

@@ -2,6 +2,8 @@ export interface SeenResponse {
   method: string;
   url: string;
   status: number;
+  /** The x-vercel-mitigated header, set when the hosting platform's edge intervened. */
+  mitigated?: string;
 }
 
 export function rateLimitProblem(responses: ReadonlyArray<SeenResponse>): string | undefined {
@@ -12,6 +14,12 @@ export function rateLimitProblem(responses: ReadonlyArray<SeenResponse>): string
     }
   }
   return undefined;
+}
+
+export function challengeProblem(responses: ReadonlyArray<SeenResponse>): string | undefined {
+  const challenged = responses.find((response) => response.mitigated);
+  if (!challenged) return undefined;
+  return `The hosting platform challenged this run (${challenged.status}, x-vercel-mitigated: ${challenged.mitigated}); requests are being blocked before they reach Torra.`;
 }
 
 export function checkNoRetry(retry: number): void {
@@ -27,6 +35,7 @@ const RECORDED = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'fetc
 interface Replied {
   url(): string;
   status(): number;
+  headers(): Record<string, string>;
 }
 
 /** Wraps a request context so every response of its request methods is added to `sink`. */
@@ -41,7 +50,12 @@ export function recordResponses<T extends object>(context: T, sink: SeenResponse
         const response = (await call.apply(target, args)) as Replied;
         const options = args[1] as { method?: string } | undefined;
         const method = property === 'fetch' ? (options?.method ?? 'GET') : property.toUpperCase();
-        sink.push({ method: method.toUpperCase(), url: response.url(), status: response.status() });
+        sink.push({
+          method: method.toUpperCase(),
+          url: response.url(),
+          status: response.status(),
+          mitigated: response.headers()['x-vercel-mitigated'],
+        });
         return response;
       };
     },

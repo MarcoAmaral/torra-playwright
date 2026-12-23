@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  challengeProblem,
   checkNoRetry,
   rateLimitProblem,
   recordResponses,
@@ -69,6 +70,7 @@ test(
     const reply = {
       url: () => 'https://example.test/torra/api/products',
       status: () => 429,
+      headers: () => ({ 'x-vercel-mitigated': 'challenge' }),
     };
     const fetchArgs: unknown[] = [];
     const context = {
@@ -93,9 +95,55 @@ test(
     expect(fetchArgs).toEqual([['/x', { method: 'PUT' }]]);
     expect(await wrapped.dispose()).toBe('disposed');
     expect(seen).toEqual([
-      { method: 'GET', url: 'https://example.test/torra/api/products', status: 429 },
-      { method: 'POST', url: 'https://example.test/torra/api/products', status: 429 },
-      { method: 'PUT', url: 'https://example.test/torra/api/products', status: 429 },
+      {
+        method: 'GET',
+        url: 'https://example.test/torra/api/products',
+        status: 429,
+        mitigated: 'challenge',
+      },
+      {
+        method: 'POST',
+        url: 'https://example.test/torra/api/products',
+        status: 429,
+        mitigated: 'challenge',
+      },
+      {
+        method: 'PUT',
+        url: 'https://example.test/torra/api/products',
+        status: 429,
+        mitigated: 'challenge',
+      },
     ]);
+  },
+);
+
+test(
+  'challengeProblem is undefined when no response carries x-vercel-mitigated',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  () => {
+    const problem = challengeProblem([
+      { method: 'GET', url: 'https://example.test/torra/api/products', status: 200 },
+      { method: 'GET', url: 'https://example.test/torra/api/products', status: 429 },
+    ]);
+    expect(problem).toBeUndefined();
+  },
+);
+
+test(
+  'challengeProblem names the status and header value without a URL',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  () => {
+    const problem = challengeProblem([
+      { method: 'GET', url: 'https://example.test/torra/api/sandbox', status: 200 },
+      {
+        method: 'GET',
+        url: 'https://example.test/torra/api/sandbox?id=secret',
+        status: 403,
+        mitigated: 'challenge',
+      },
+    ]);
+    expect(problem).toBe(
+      'The hosting platform challenged this run (403, x-vercel-mitigated: challenge); requests are being blocked before they reach Torra.',
+    );
   },
 );
