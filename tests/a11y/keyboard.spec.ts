@@ -75,7 +75,7 @@ test(
     const dialog = shell.resetDialog();
 
     await expect(dialog.dialog).toBeVisible();
-    await expect.poll(() => dialog.containsFocus()).toBe(true);
+    await expect(dialog.cancelButton).toBeFocused();
 
     await dialog.pressEscape();
 
