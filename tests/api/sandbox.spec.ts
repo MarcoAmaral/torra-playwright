@@ -1,3 +1,4 @@
+import { errorCode } from '../../src/api/error-code.js';
 import { randomUUID } from 'node:crypto';
 import { POOL_ENV } from '../../src/api/sandboxes.js';
 import { expectSchema } from '../../src/api/schema-check.js';
@@ -14,7 +15,7 @@ test(
     const body = (await response.json()) as SandboxDto;
 
     expect(response.status()).toBe(200);
-    expect(body).toMatchObject({ mode: 'clean', release: 'v1.0' });
+    expect({ mode: body.mode, release: body.release }).toEqual({ mode: 'clean', release: 'v1.0' });
   },
 );
 
@@ -46,7 +47,7 @@ test(
     const body = (await response.json()) as SandboxDto;
 
     expect(response.status()).toBe(200);
-    expect(body.id === sandbox, 'the header sandbox answered').toBe(true);
+    expect(body.id === sandbox, 'GET /sandbox answers for the header sandbox').toBe(true);
   },
 );
 
@@ -61,10 +62,10 @@ for (const [label, id] of [
       const client = await newClient({ 'X-Torra-Sandbox': id });
 
       const response = await client.get('/torra/api/sandbox');
-      const body: unknown = await response.json();
+      const code = await errorCode(response);
 
       expect(response.status()).toBe(401);
-      expect(body).toMatchObject({ error: { code: 'sandbox_expired' } });
+      expect(code).toBe('sandbox_expired');
     },
   );
 }
@@ -76,9 +77,9 @@ test(
     const client = await newClient();
 
     const response = await client.get('/torra/api/products');
-    const body: unknown = await response.json();
+    const code = await errorCode(response);
 
     expect(response.status()).toBe(401);
-    expect(body).toMatchObject({ error: { code: 'sandbox_required' } });
+    expect(code).toBe('sandbox_required');
   },
 );

@@ -1,3 +1,4 @@
+import { errorCode } from '../../src/api/error-code.js';
 import { coffees } from '../../src/catalogue.js';
 import type { components } from '../../src/api/schema.js';
 import { expectSchema } from '../../src/api/schema-check.js';
@@ -9,6 +10,9 @@ type SandboxDto = components['schemas']['SandboxDto'];
 type ProductListDto = components['schemas']['ProductListDto'];
 
 const SANDBOX = '/torra/api/sandbox';
+
+// A sandbox id works as a credential, so assertions compare these fields and never the whole DTO.
+const modeAndRelease = ({ mode, release }: SandboxDto) => ({ mode, release });
 
 async function releaseIfCreated(id: string | undefined): Promise<void> {
   if (id) await releaseSandbox(id);
@@ -26,7 +30,7 @@ test(
     });
 
     expect(response.status()).toBe(403);
-    expect(await response.json()).toMatchObject({ error: { code: 'clean_key_required' } });
+    expect(await errorCode(response)).toBe('clean_key_required');
   },
 );
 
@@ -39,25 +43,28 @@ test(
     let id: string | undefined;
     try {
       const created = await anonymous.post(SANDBOX);
+      expect(created.status()).toBe(201);
       const sandbox = (await created.json()) as SandboxDto;
       id = sandbox.id;
-      expect(created.status()).toBe(201);
-      expect(sandbox).toMatchObject({ mode: 'standard', release: 'v1.0' });
+      expect(modeAndRelease(sandbox)).toEqual({ mode: 'standard', release: 'v1.0' });
 
       const own = await newClient({ 'X-Torra-Sandbox': id });
       const refused = await own.patch(SANDBOX, { data: { mode: 'clean' } });
       expect(refused.status()).toBe(403);
-      expect(await refused.json()).toMatchObject({ error: { code: 'clean_key_required' } });
+      expect(await errorCode(refused)).toBe('clean_key_required');
 
-      expect(await makeClean(id, key)).toMatchObject({ mode: 'clean' });
+      expect((await makeClean(id, key)).mode).toBe('clean');
 
       const release = await own.patch(SANDBOX, { data: { release: 'v1.0' } });
       expect(release.status()).toBe(200);
-      expect(await release.json()).toMatchObject({ mode: 'clean', release: 'v1.0' });
+      expect(modeAndRelease((await release.json()) as SandboxDto)).toEqual({
+        mode: 'clean',
+        release: 'v1.0',
+      });
 
       const standard = await own.patch(SANDBOX, { data: { mode: 'standard' } });
       expect(standard.status()).toBe(200);
-      expect(await standard.json()).toMatchObject({ mode: 'standard' });
+      expect(((await standard.json()) as SandboxDto).mode).toBe('standard');
 
       const reset = await own.post(`${SANDBOX}/reset`);
       expect(reset.status()).toBe(200);

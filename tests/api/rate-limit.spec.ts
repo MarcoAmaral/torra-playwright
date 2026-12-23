@@ -1,3 +1,4 @@
+import { errorCode } from '../../src/api/error-code.js';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { expect, test } from '../../src/fixtures.js';
 
@@ -39,7 +40,7 @@ test.fixme(
     const last = await sendUntilNotOk(client);
 
     expect(last.status()).toBe(429);
-    expect(await last.json()).toMatchObject({ error: { code: 'rate_limited' } });
+    expect(await errorCode(last)).toBe('rate_limited');
     const retryAfter = last.headers()['retry-after'] ?? '';
     expect(retryAfter).toMatch(/^\d+$/);
     expect(Number(retryAfter)).toBeGreaterThanOrEqual(1);
