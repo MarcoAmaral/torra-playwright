@@ -1,4 +1,4 @@
-import { BASE_URL, torraUrl } from '../env.js';
+import { BASE_URL, torraUrl } from '../env.ts';
 import type { components } from './schema.js';
 
 export type SandboxDto = components['schemas']['SandboxDto'];
