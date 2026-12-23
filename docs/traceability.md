@@ -54,7 +54,12 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-PLATFORM-02 | TC-TORRA-111 | The releases list names a shipped latest release | Use case | @smoke @api @p0 @automated @platform | tests/api/releases.spec.ts |
 | V10-PLATFORM-03 | TC-TORRA-112 | v1.0 is shipped | Equivalence partitioning | @regression @api @p1 @automated @platform | tests/api/releases.spec.ts |
 | V10-SANDBOX-01 | TC-TORRA-120 | A pool sandbox is clean and on v1.0 | Equivalence partitioning | @smoke @api @p0 @automated @sandbox | tests/api/sandbox.spec.ts |
-| V10-SANDBOX-02 | TC-TORRA-121 | Changing the mode without the clean key is refused | Error guessing | @smoke @api @p0 @automated @sandbox | tests/api/sandbox.spec.ts |
+| V10-SANDBOX-02 | TC-TORRA-121 | Changing the mode without the clean key is refused | Error guessing | @smoke @api @p0 @automated @sandbox | tests/api/sandbox-lifecycle.spec.ts |
+| V10-SANDBOX-01 | TC-TORRA-122 | A pool sandbox matches the schema | Equivalence partitioning | @regression @api @p2 @automated @sandbox | tests/api/sandbox.spec.ts |
+| V10-SANDBOX-03 | TC-TORRA-123 | A sandbox through its lifecycle | State transition | @regression @api @p1 @automated @sandbox | tests/api/sandbox-lifecycle.spec.ts |
+| V10-SANDBOX-04 | TC-TORRA-125 | The header wins over the cookie | Decision table | @regression @api @p2 @automated @sandbox | tests/api/sandbox.spec.ts |
+| V10-SANDBOX-05 | TC-TORRA-126 | Unknown sandbox ids are refused | Equivalence partitioning | @regression @api @p2 @automated @sandbox | tests/api/sandbox.spec.ts |
+| V10-SANDBOX-05 | TC-TORRA-127 | The catalogue needs a sandbox | Equivalence partitioning | @regression @api @p2 @automated @sandbox | tests/api/sandbox.spec.ts |
 | V10-PRODUCTS-01 | TC-TORRA-140 | The catalogue lists seven coffees | Equivalence partitioning | @smoke @api @p0 @automated @products | tests/api/products.spec.ts |
 | V10-PRODUCTS-02 | TC-TORRA-141 | Each roast filter returns its coffees | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
 | V10-PRODUCTS-02 | TC-TORRA-142 | Each origin filter returns its coffees | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
@@ -69,3 +74,4 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-CONTACTAPI-03 | TC-TORRA-173 | Field lengths at the limit and one past it | Boundary value analysis | @regression @api @p1 @automated @contact | tests/api/contact.spec.ts |
 | V10-CONTACTAPI-04 | TC-TORRA-174 | Malformed emails are refused | Equivalence partitioning | @regression @api @p1 @automated @contact | tests/api/contact.spec.ts |
 | V10-CONTACTAPI-01 | TC-TORRA-175 | A message without a sandbox is refused | Equivalence partitioning | @regression @api @p2 @automated @contact | tests/api/contact.spec.ts |
+| V10-LIMIT-01 | TC-TORRA-200 | The 61st request in a minute is refused | Boundary value analysis | @regression @api @p1 @automated @sandbox | tests/api/rate-limit.spec.ts |
