@@ -17,6 +17,15 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-HOME-03 | TC-TORRA-022 | With reduced motion the hero shows the pouch image | Error guessing | @regression @e2e @p2 @automated @home | tests/ui/home.spec.ts |
 | V10-HOME-01 | TC-TORRA-023 | The home page has the shop title | Equivalence partitioning | @regression @e2e @p3 @automated @home | tests/ui/home.spec.ts |
 | V10-SHOP-01 | TC-TORRA-030 | The shop lists seven coffees | Equivalence partitioning | @smoke @e2e @p0 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-02 | TC-TORRA-031 | Each roast filter shows its coffees | Equivalence partitioning | @regression @e2e @p1 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-02 | TC-TORRA-032 | Each origin filter shows its coffees | Equivalence partitioning | @regression @e2e @p1 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-02 | TC-TORRA-033 | Each brew-method filter shows its coffees | Equivalence partitioning | @regression @e2e @p1 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-02 | TC-TORRA-034 | A filter in the URL applies on load | Equivalence partitioning | @regression @e2e @p2 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-02 | TC-TORRA-035 | Filters with no match say so | Decision table | @regression @e2e @p2 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-02 | TC-TORRA-036 | All clears a filter | State transition | @regression @e2e @p3 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-03 | TC-TORRA-037 | Stock labels around the low-stock limit | Boundary value analysis | @regression @e2e @p2 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-04 | TC-TORRA-038 | A card leads to its coffee | Use case | @smoke @e2e @p1 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-04 | TC-TORRA-039 | A card shows notes and the 250 g price | Equivalence partitioning | @regression @e2e @p2 @automated @shop | tests/ui/shop.spec.ts |
 | V10-PLATFORM-01 | TC-TORRA-110 | The health endpoint reports ok | Use case | @smoke @api @p0 @automated @platform | tests/api/health.spec.ts |
 | V10-PLATFORM-02 | TC-TORRA-111 | The releases list names a shipped latest release | Use case | @smoke @api @p0 @automated @platform | tests/api/releases.spec.ts |
 | V10-SANDBOX-01 | TC-TORRA-120 | A pool sandbox is clean and on v1.0 | Equivalence partitioning | @smoke @api @p0 @automated @sandbox | tests/api/sandbox.spec.ts |
