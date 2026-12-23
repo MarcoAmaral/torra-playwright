@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { checkNoRetry, rateLimitProblem } from '../../src/guards/rate-limit.js';
+import {
+  checkNoRetry,
+  rateLimitProblem,
+  recordResponses,
+  type SeenResponse,
+} from '../../src/guards/rate-limit.js';
 
 test(
   'rateLimitProblem is undefined when no API response was a 429',
@@ -54,5 +59,43 @@ test(
     expect(() => checkNoRetry(1)).toThrow(
       'This test creates a sandbox and must not retry. Put it in a file with test.describe.configure({ retries: 0 }).',
     );
+  },
+);
+
+test(
+  'recordResponses records method, url and status and returns the same response',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const reply = {
+      url: () => 'https://example.test/torra/api/products',
+      status: () => 429,
+    };
+    const fetchArgs: unknown[] = [];
+    const context = {
+      get: () => Promise.resolve(reply),
+      post: () => Promise.resolve(reply),
+      fetch: (url: string, options: object) => {
+        fetchArgs.push([url, options]);
+        return Promise.resolve(reply);
+      },
+      dispose: () => Promise.resolve('disposed'),
+    };
+    const seen: SeenResponse[] = [];
+    const wrapped = recordResponses(context, seen);
+
+    const got = await wrapped.get();
+    const posted = await wrapped.post();
+    const fetched = await wrapped.fetch('/x', { method: 'PUT' });
+
+    expect(got).toBe(reply);
+    expect(posted).toBe(reply);
+    expect(fetched).toBe(reply);
+    expect(fetchArgs).toEqual([['/x', { method: 'PUT' }]]);
+    expect(await wrapped.dispose()).toBe('disposed');
+    expect(seen).toEqual([
+      { method: 'GET', url: 'https://example.test/torra/api/products', status: 429 },
+      { method: 'POST', url: 'https://example.test/torra/api/products', status: 429 },
+      { method: 'PUT', url: 'https://example.test/torra/api/products', status: 429 },
+    ]);
   },
 );

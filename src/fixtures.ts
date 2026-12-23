@@ -7,7 +7,12 @@ import {
   type SandboxDto,
 } from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
-import { checkNoRetry, rateLimitProblem, type SeenResponse } from './guards/rate-limit.js';
+import {
+  checkNoRetry,
+  rateLimitProblem,
+  recordResponses,
+  type SeenResponse,
+} from './guards/rate-limit.js';
 
 interface Fixtures {
   sandbox: string;
@@ -15,6 +20,8 @@ interface Fixtures {
   ownSandbox: SandboxDto;
   csp: void;
   rateLimit: void;
+  apiResponses: SeenResponse[];
+  expectsRateLimit: boolean;
 }
 
 export const test = base.extend<Fixtures>({
@@ -28,12 +35,19 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
 
-  api: async ({ playwright, sandbox }, use) => {
+  // eslint-disable-next-line no-empty-pattern
+  apiResponses: async ({}, use) => {
+    await use([]);
+  },
+
+  expectsRateLimit: [false, { option: true }],
+
+  api: async ({ playwright, sandbox, apiResponses }, use) => {
     const api = await playwright.request.newContext({
       baseURL: BASE_URL,
       extraHTTPHeaders: { 'x-torra-sandbox': sandbox },
     });
-    await use(api);
+    await use(recordResponses(api, apiResponses));
     await api.dispose();
   },
 
@@ -58,7 +72,7 @@ export const test = base.extend<Fixtures>({
   ],
 
   rateLimit: [
-    async ({ page }, use) => {
+    async ({ page, apiResponses, expectsRateLimit }, use) => {
       const seen: SeenResponse[] = [];
       page.on('response', (response) => {
         seen.push({
@@ -68,7 +82,9 @@ export const test = base.extend<Fixtures>({
         });
       });
       await use();
-      expect(rateLimitProblem(seen)).toBeUndefined();
+      expect(
+        expectsRateLimit ? undefined : rateLimitProblem([...seen, ...apiResponses]),
+      ).toBeUndefined();
     },
     { auto: true },
   ],

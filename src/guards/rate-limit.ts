@@ -21,3 +21,29 @@ export function checkNoRetry(retry: number): void {
     );
   }
 }
+
+const RECORDED = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'fetch']);
+
+interface Replied {
+  url(): string;
+  status(): number;
+}
+
+/** Wraps a request context so every response of its request methods is added to `sink`. */
+export function recordResponses<T extends object>(context: T, sink: SeenResponse[]): T {
+  return new Proxy(context, {
+    get(target, property) {
+      const value: unknown = Reflect.get(target, property, target);
+      if (typeof property !== 'string' || typeof value !== 'function') return value;
+      const call = value as (...args: unknown[]) => unknown;
+      if (!RECORDED.has(property)) return call.bind(target);
+      return async (...args: unknown[]) => {
+        const response = (await call.apply(target, args)) as Replied;
+        const options = args[1] as { method?: string } | undefined;
+        const method = property === 'fetch' ? (options?.method ?? 'GET') : property.toUpperCase();
+        sink.push({ method: method.toUpperCase(), url: response.url(), status: response.status() });
+        return response;
+      };
+    },
+  });
+}
