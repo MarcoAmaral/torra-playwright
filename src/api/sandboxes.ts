@@ -58,6 +58,51 @@ export async function createCleanSandbox(
   return (await cleaned.json()) as SandboxDto;
 }
 
+// Torra only asks for the clean key when a PATCH sets mode to clean, so a clean sandbox's id is
+// enough to use clean mode. Switching to standard needs no key, and leaves nothing to leak.
+async function release(
+  id: string,
+  baseUrl: string,
+  fetchFn: typeof fetch,
+): Promise<string | undefined> {
+  try {
+    const response = await fetchFn(`${baseUrl.replace(/\/+$/, '')}${SANDBOX_PATH}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-Torra-Sandbox': id },
+      body: JSON.stringify({ mode: 'standard' }),
+    });
+    return response.ok ? undefined : `HTTP ${response.status}`;
+  } catch {
+    return 'network error';
+  }
+}
+
+export async function releaseSandbox(
+  id: string,
+  baseUrl: string = BASE_URL,
+  fetchFn: typeof fetch = fetch,
+): Promise<void> {
+  const problem = await release(id, baseUrl, fetchFn);
+  if (problem) throw new Error(`Switching a sandbox back to standard mode failed: ${problem}`);
+}
+
+export async function releaseAllSandboxes(
+  ids: readonly string[],
+  baseUrl: string = BASE_URL,
+  fetchFn: typeof fetch = fetch,
+): Promise<void> {
+  const problems: string[] = [];
+  for (const id of ids) {
+    const problem = await release(id, baseUrl, fetchFn);
+    if (problem) problems.push(problem);
+  }
+  if (problems.length > 0) {
+    throw new Error(
+      `${problems.length} of ${ids.length} sandboxes could not be switched back to standard mode (${problems.join(', ')}).`,
+    );
+  }
+}
+
 export function pickSandbox(pool: readonly string[], testId: string): string {
   if (pool.length === 0) throw new Error('The sandbox pool is empty.');
   let hash = 0;

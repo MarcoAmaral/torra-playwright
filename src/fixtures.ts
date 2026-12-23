@@ -1,5 +1,11 @@
 import { expect, test as base, type APIRequestContext } from '@playwright/test';
-import { POOL_ENV, createCleanSandbox, pickSandbox, type SandboxDto } from './api/sandboxes.js';
+import {
+  POOL_ENV,
+  createCleanSandbox,
+  pickSandbox,
+  releaseSandbox,
+  type SandboxDto,
+} from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
 
 interface Fixtures {
@@ -31,7 +37,9 @@ export const test = base.extend<Fixtures>({
 
   // eslint-disable-next-line no-empty-pattern
   ownSandbox: async ({}, use) => {
-    await use(await createCleanSandbox(requireCleanKey()));
+    const sandbox = await createCleanSandbox(requireCleanKey());
+    await use(sandbox);
+    await releaseSandbox(sandbox.id);
   },
 
   csp: [
