@@ -29,10 +29,22 @@ export class ShellPage extends BasePage {
 
   async openReset(): Promise<ResetDialog> {
     await this.resetButton.click();
+    return this.resetDialog();
+  }
+
+  resetDialog(): ResetDialog {
     return new ResetDialog(this.page);
   }
 
   async pressKey(key: string): Promise<void> {
     await this.page.keyboard.press(key);
+  }
+
+  async typeText(text: string): Promise<void> {
+    await this.page.keyboard.type(text);
+  }
+
+  async focusReset(): Promise<void> {
+    await this.resetButton.focus();
   }
 }

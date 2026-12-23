@@ -76,3 +76,15 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-CONTACTAPI-04 | TC-TORRA-174 | Malformed emails are refused | Equivalence partitioning | @regression @api @p1 @automated @contact | tests/api/contact.spec.ts |
 | V10-CONTACTAPI-01 | TC-TORRA-175 | A message without a sandbox is refused | Equivalence partitioning | @regression @api @p2 @automated @contact | tests/api/contact.spec.ts |
 | V10-LIMIT-01 | TC-TORRA-200 | The 61st request in a minute is refused | Boundary value analysis | @regression @api @p1 @deferred @sandbox @slow | tests/api/rate-limit.spec.ts |
+| V10-A11Y-01 | TC-TORRA-210 | The home page has no axe violations | Checklist-based | @regression @e2e @p1 @automated @a11y | tests/a11y/pages.spec.ts |
+| V10-A11Y-01 | TC-TORRA-211 | The shop has no axe violations | Checklist-based | @regression @e2e @p1 @automated @a11y | tests/a11y/pages.spec.ts |
+| V10-A11Y-01 | TC-TORRA-212 | A coffee page has no axe violations | Checklist-based | @regression @e2e @p1 @automated @a11y | tests/a11y/pages.spec.ts |
+| V10-A11Y-01 | TC-TORRA-213 | The contact page has no axe violations | Checklist-based | @regression @e2e @p1 @automated @a11y | tests/a11y/pages.spec.ts |
+| V10-A11Y-01 | TC-TORRA-214 | The contact page with errors shown has no axe violations | Checklist-based | @regression @e2e @p1 @automated @a11y | tests/a11y/pages.spec.ts |
+| V10-A11Y-01 | TC-TORRA-215 | The API docs have no axe violations | Checklist-based | @regression @e2e @p1 @automated @a11y | tests/a11y/pages.spec.ts |
+| V10-A11Y-01 | TC-TORRA-216 | The not-found page has no axe violations | Checklist-based | @regression @e2e @p1 @automated @a11y | tests/a11y/pages.spec.ts |
+| V10-A11Y-01 | TC-TORRA-217 | The reset dialog open has no axe violations | Checklist-based | @regression @e2e @p1 @automated @a11y | tests/a11y/pages.spec.ts |
+| V10-A11Y-02 | TC-TORRA-220 | The header is in tab order | Use case | @regression @e2e @p2 @automated @a11y | tests/a11y/keyboard.spec.ts |
+| V10-A11Y-02 | TC-TORRA-221 | The contact form works by keyboard alone | Use case | @regression @e2e @p1 @automated @a11y | tests/a11y/keyboard.spec.ts |
+| V10-A11Y-02 | TC-TORRA-222 | The reset dialog opens and closes by keyboard | State transition | @regression @e2e @p2 @automated @a11y | tests/a11y/keyboard.spec.ts |
+| V10-A11Y-02 | TC-TORRA-223 | A shop filter is chosen by keyboard | Use case | @regression @e2e @p2 @automated @a11y | tests/a11y/keyboard.spec.ts |
