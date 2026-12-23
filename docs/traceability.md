@@ -94,3 +94,12 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-VISUAL-01 | TC-TORRA-243 | The contact page looks as approved | Equivalence partitioning | @regression @e2e @p2 @automated @visual | tests/visual/pages.spec.ts |
 | V10-VISUAL-01 | TC-TORRA-244 | The API docs look as approved | Equivalence partitioning | @regression @e2e @p2 @automated @visual | tests/visual/pages.spec.ts |
 | V10-VISUAL-01 | TC-TORRA-245 | The not-found page looks as approved | Equivalence partitioning | @regression @e2e @p2 @automated @visual | tests/visual/pages.spec.ts |
+| V10-POSTMAN-01 | TC-TORRA-260 | Health answers ok in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-261 | Releases lists v1.0 as shipped in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-262 | Sandbox get returns release v1.0 in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-263 | Sandbox update keeps release v1.0 and the mode in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-264 | Products list has seven coffees in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-265 | Product get returns Sul de Minas with its prices in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-266 | Contact send returns a receipt in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-267 | Sandbox create returns a standard v1.0 sandbox in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-268 | Sandbox reset returns release v1.0 in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |

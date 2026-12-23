@@ -1,1 +1,553 @@
-{"event":[],"info":{"description":{"content":"","type":"text/plain"},"name":"Torra API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},"item":[{"description":{"content":"","type":"text/plain"},"event":[],"item":[{"event":[],"name":"Contact Controller send","protocolProfileBehavior":{"disableBodyPruning":true},"request":{"auth":null,"body":{"mode":"raw","options":{"raw":{"language":"json"}},"raw":"{\n  \"name\": \"<string>\",\n  \"email\": \"<string>\",\n  \"subject\": \"<string>\",\n  \"message\": \"<string>\"\n}"},"description":{},"header":[{"key":"Content-Type","value":"application/json"},{"key":"Accept","value":"application/json"}],"method":"POST","name":"Contact Controller send","url":{"host":["{{baseUrl}}"],"path":["torra","api","contact"],"query":[],"variable":[]}}}],"name":"contact"},{"description":{"content":"","type":"text/plain"},"event":[],"item":[{"event":[],"name":"Health Controller check","protocolProfileBehavior":{"disableBodyPruning":true},"request":{"auth":null,"description":{},"method":"GET","name":"Health Controller check","url":{"host":["{{baseUrl}}"],"path":["torra","api","health"],"query":[],"variable":[]}}}],"name":"Health"},{"description":{"content":"","type":"text/plain"},"event":[],"item":[{"event":[],"name":"Products Controller list","protocolProfileBehavior":{"disableBodyPruning":true},"request":{"auth":null,"description":{},"header":[{"key":"Accept","value":"application/json"}],"method":"GET","name":"Products Controller list","url":{"host":["{{baseUrl}}"],"path":["torra","api","products"],"query":[{"disabled":false,"key":"roast","value":"<string>"},{"disabled":false,"key":"origin","value":"<string>"},{"disabled":false,"key":"brewMethod","value":"<string>"}],"variable":[]}}},{"event":[],"name":"Products Controller get","protocolProfileBehavior":{"disableBodyPruning":true},"request":{"auth":null,"description":{},"header":[{"key":"Accept","value":"application/json"}],"method":"GET","name":"Products Controller get","url":{"host":["{{baseUrl}}"],"path":["torra","api","products",":id"],"query":[],"variable":[{"description":"(Required) ","disabled":false,"key":"id","type":"any","value":"<string>"}]}}}],"name":"products"},{"description":{"content":"","type":"text/plain"},"event":[],"item":[{"event":[],"name":"Releases Controller list","protocolProfileBehavior":{"disableBodyPruning":true},"request":{"auth":null,"description":{},"header":[{"key":"Accept","value":"application/json"}],"method":"GET","name":"Releases Controller list","url":{"host":["{{baseUrl}}"],"path":["torra","api","releases"],"query":[],"variable":[]}}}],"name":"releases"},{"description":{"content":"","type":"text/plain"},"event":[],"item":[{"event":[],"name":"Sandbox Controller get","protocolProfileBehavior":{"disableBodyPruning":true},"request":{"auth":null,"description":{},"header":[{"key":"Accept","value":"application/json"}],"method":"GET","name":"Sandbox Controller get","url":{"host":["{{baseUrl}}"],"path":["torra","api","sandbox"],"query":[],"variable":[]}}},{"event":[],"name":"Sandbox Controller update","protocolProfileBehavior":{"disableBodyPruning":true},"request":{"auth":null,"body":{"mode":"raw","options":{"raw":{"language":"json"}},"raw":"{\n  \"mode\": \"<string>\",\n  \"release\": \"<string>\"\n}"},"description":{},"header":[{"key":"Content-Type","value":"application/json"},{"key":"Accept","value":"application/json"}],"method":"PATCH","name":"Sandbox Controller update","url":{"host":["{{baseUrl}}"],"path":["torra","api","sandbox"],"query":[],"variable":[]}}},{"event":[],"name":"Sandbox Controller create","protocolProfileBehavior":{"disableBodyPruning":true},"request":{"auth":null,"description":{},"header":[{"key":"Accept","value":"application/json"}],"method":"POST","name":"Sandbox Controller create","url":{"host":["{{baseUrl}}"],"path":["torra","api","sandbox"],"query":[],"variable":[]}}},{"event":[],"name":"Sandbox Controller reset","protocolProfileBehavior":{"disableBodyPruning":true},"request":{"auth":null,"description":{},"header":[{"key":"Accept","value":"application/json"}],"method":"POST","name":"Sandbox Controller reset","url":{"host":["{{baseUrl}}"],"path":["torra","api","sandbox","reset"],"query":[],"variable":[]}}}],"name":"sandbox"}],"variable":[{"key":"baseUrl","type":"string","value":"https://labs.marcoamaral.com"}]}
+{
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Every request carries the sandbox in X-Torra-Sandbox. With no sandboxId, one is created first.",
+          "// TC-TORRA-267 creates its own sandbox, so it never gets the header and never stores an id.",
+          "const isCreate = pm.request.method === 'POST' && pm.request.url.getPath() === '/torra/api/sandbox';",
+          "const useSandbox = (id) => pm.request.headers.upsert({ key: 'X-Torra-Sandbox', value: id });",
+          "if (!isCreate) {",
+          "  const id = pm.environment.get('sandboxId');",
+          "  if (id) {",
+          "    useSandbox(id);",
+          "  } else {",
+          "    pm.sendRequest({ url: pm.variables.replaceIn('{{baseUrl}}/torra/api/sandbox'), method: 'POST' }, (error, response) => {",
+          "      if (error || response.code !== 201) {",
+          "        throw new Error('Could not create a sandbox: ' + (error ? error.message : response.code));",
+          "      }",
+          "      const created = response.json().id;",
+          "      pm.environment.set('sandboxId', created);",
+          "      useSandbox(created);",
+          "    });",
+          "  }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "info": {
+    "description": {
+      "content": "",
+      "type": "text/plain"
+    },
+    "name": "Torra API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "description": {
+        "content": "",
+        "type": "text/plain"
+      },
+      "event": [],
+      "item": [
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-266 contact send returns a receipt', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const receipt = pm.response.json();",
+                  "  pm.expect(receipt.id).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(receipt.createdAt).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Contact Controller send",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"name\": \"Ana Souza\",\n  \"email\": \"ana@example.com\",\n  \"subject\": \"Wholesale\",\n  \"message\": \"Do you sell 5 kg bags?\"\n}"
+            },
+            "description": {},
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "name": "Contact Controller send",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "contact"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        }
+      ],
+      "name": "contact"
+    },
+    {
+      "description": {
+        "content": "",
+        "type": "text/plain"
+      },
+      "event": [],
+      "item": [
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-260 health reports ok', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.equal('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Health Controller check",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "description": {},
+            "method": "GET",
+            "name": "Health Controller check",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "health"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        }
+      ],
+      "name": "Health"
+    },
+    {
+      "description": {
+        "content": "",
+        "type": "text/plain"
+      },
+      "event": [],
+      "item": [
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-264 products list has 7 products', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().products).to.have.length(7);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Products Controller list",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "description": {},
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "name": "Products Controller list",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "key": "roast",
+                  "value": ""
+                },
+                {
+                  "disabled": true,
+                  "key": "origin",
+                  "value": ""
+                },
+                {
+                  "disabled": true,
+                  "key": "brewMethod",
+                  "value": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-265 product get returns Sul de Minas with its prices', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const product = pm.response.json();",
+                  "  pm.expect(product.name).to.equal('Sul de Minas');",
+                  "  pm.expect(product.prices['250g']).to.equal(1590);",
+                  "  pm.expect(product.prices['1kg']).to.equal(5650);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Products Controller get",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "description": {},
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "name": "Products Controller get",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "products",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "description": "(Required) ",
+                  "disabled": false,
+                  "key": "id",
+                  "type": "any",
+                  "value": "sul-de-minas"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "name": "products"
+    },
+    {
+      "description": {
+        "content": "",
+        "type": "text/plain"
+      },
+      "event": [],
+      "item": [
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-261 releases lists v1.0 as shipped', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const v10 = pm.response.json().releases.find((release) => release.id === 'v1.0');",
+                  "  pm.expect(v10 && v10.shipped).to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Releases Controller list",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "description": {},
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "name": "Releases Controller list",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "releases"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        }
+      ],
+      "name": "releases"
+    },
+    {
+      "description": {
+        "content": "",
+        "type": "text/plain"
+      },
+      "event": [],
+      "item": [
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-262 sandbox get returns release v1.0', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const sandbox = pm.response.json();",
+                  "  pm.expect(sandbox.release).to.equal('v1.0');",
+                  "  pm.collectionVariables.set('sandboxMode', sandbox.mode);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Sandbox Controller get",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "description": {},
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "name": "Sandbox Controller get",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "sandbox"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-263 sandbox update keeps release v1.0 and the mode', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const sandbox = pm.response.json();",
+                  "  pm.expect(sandbox.release).to.equal('v1.0');",
+                  "  pm.expect(sandbox.mode).to.equal(pm.collectionVariables.get('sandboxMode'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Sandbox Controller update",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"release\": \"v1.0\"\n}"
+            },
+            "description": {},
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "name": "Sandbox Controller update",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "sandbox"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Stores nothing: the sandbox in use stays the one in sandboxId.",
+                  "pm.test('TC-TORRA-267 sandbox create returns a standard v1.0 sandbox', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const sandbox = pm.response.json();",
+                  "  pm.expect(sandbox.mode).to.equal('standard');",
+                  "  pm.expect(sandbox.release).to.equal('v1.0');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Sandbox Controller create",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "description": {},
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "name": "Sandbox Controller create",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "sandbox"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-268 sandbox reset returns release v1.0', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().release).to.equal('v1.0');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Sandbox Controller reset",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "description": {},
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "name": "Sandbox Controller reset",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "sandbox",
+                "reset"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        }
+      ],
+      "name": "sandbox"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://labs.marcoamaral.com"
+    }
+  ]
+}
