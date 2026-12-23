@@ -46,6 +46,10 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-CONTACT-05 | TC-TORRA-076 | A double click sends one message | Error guessing | @regression @e2e @p1 @automated @contact | tests/ui/contact.spec.ts |
 | V10-CONTACT-03 | TC-TORRA-077 | An API error is shown and the form kept | Error guessing | @regression @integration @p2 @automated @contact | tests/ui/contact.spec.ts |
 | V10-CONTACT-05 | TC-TORRA-078 | Send waits while the message is on its way | State transition | @regression @e2e @p3 @automated @contact | tests/ui/contact.spec.ts |
+| V10-DOCS-01 | TC-TORRA-100 | The docs page links Swagger, OpenAPI and Postman | Checklist-based | @smoke @e2e @p1 @automated @docs | tests/ui/api-docs.spec.ts |
+| V10-DOCS-02 | TC-TORRA-101 | The Postman download is a v2.1 collection | Use case | @regression @e2e @p2 @automated @docs | tests/ui/api-docs.spec.ts |
+| V10-DOCS-03 | TC-TORRA-102 | The docs page explains sandbox, release, limit and reset | Checklist-based | @regression @e2e @p3 @automated @docs | tests/ui/api-docs.spec.ts |
+| V10-DOCS-01 | TC-TORRA-103 | Swagger UI opens | Use case | @regression @e2e @p3 @automated @docs | tests/ui/api-docs.spec.ts |
 | V10-PLATFORM-01 | TC-TORRA-110 | The health endpoint reports ok | Use case | @smoke @api @p0 @automated @platform | tests/api/health.spec.ts |
 | V10-PLATFORM-02 | TC-TORRA-111 | The releases list names a shipped latest release | Use case | @smoke @api @p0 @automated @platform | tests/api/releases.spec.ts |
 | V10-SANDBOX-01 | TC-TORRA-120 | A pool sandbox is clean and on v1.0 | Equivalence partitioning | @smoke @api @p0 @automated @sandbox | tests/api/sandbox.spec.ts |
