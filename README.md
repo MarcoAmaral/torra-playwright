@@ -35,7 +35,8 @@ Other scripts: `npm test` (everything), `npm run lint`, `npm run typecheck`, `np
   sandboxes; each test is assigned one through the `X-Torra-Sandbox` header (an auto fixture). Tests that only read
   share a pool sandbox, which keeps the run inside Torra's rate limits; a test that changes data, release or mode asks
   for the `ownSandbox` fixture, a sandbox of its own. Every sandbox the run made is switched back to standard mode at
-  the end, so no id left in a report or a trace opens clean mode.
+  the end of the run, so no id left in a report or a trace opens clean mode. A run killed before it finishes leaves its
+  sandboxes clean until they expire after 7 idle days.
 - **Limits to respect.** 10 new sandboxes per IP per clock hour (a run makes 4, or 5 if the clean-key test is
   retried), 60 requests per minute per sandbox, and 60 requests per minute per IP for requests without a sandbox
   (health, releases, the docs).
@@ -49,7 +50,7 @@ playwright.config.ts   projects, reporter, global setup
 src/env.ts             BASE_URL, the clean key, URL helper
 src/api/               sandbox client, generated OpenAPI types
 src/fixtures.ts        sandbox, api, ownSandbox and CSP fixtures
-src/global-setup.ts    creates the sandbox pool
+src/global-setup.ts    creates the sandbox pool and switches it back at the end
 src/pages/             page objects
 tests/unit/            logic of the helpers, no network
 tests/api/             API tests
