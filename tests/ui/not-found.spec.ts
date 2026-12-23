@@ -1,3 +1,4 @@
+import { HomePage } from '../../src/pages/HomePage.js';
 import { NotFoundPage } from '../../src/pages/NotFoundPage.js';
 import { expect, test } from '../../src/fixtures.js';
 
@@ -13,6 +14,7 @@ test(
 
     await notFound.goBackToShop();
 
-    await expect(page).toHaveURL(/\/torra\/shop$/);
+    await expect(page).toHaveURL(/\/torra\/?$/);
+    await expect(new HomePage(page).heading).toBeVisible();
   },
 );
