@@ -22,6 +22,8 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "~1.65.2",
     "@types/node": "^24.19.5",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "eslint": "^10.17.0",
     "eslint-plugin-playwright": "^2.12.3",
     "openapi-typescript": "^7.13.0",
