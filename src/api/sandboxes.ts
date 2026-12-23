@@ -70,6 +70,7 @@ async function release(
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', 'X-Torra-Sandbox': id },
       body: JSON.stringify({ mode: 'standard' }),
+      signal: AbortSignal.timeout(10_000),
     });
     return response.ok ? undefined : `HTTP ${response.status}`;
   } catch {

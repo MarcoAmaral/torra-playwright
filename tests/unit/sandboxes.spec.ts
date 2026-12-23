@@ -16,6 +16,7 @@ interface Call {
   url: string;
   headers: Record<string, string>;
   body: unknown;
+  signal: AbortSignal | null | undefined;
 }
 
 const BASE = 'https://example.test';
@@ -29,6 +30,7 @@ function fakeFetch(post: Reply | Error, patch: Reply | Error = { status: 200, bo
       url,
       headers: (init.headers ?? {}) as Record<string, string>,
       body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined,
+      signal: init.signal,
     });
     const reply = method === 'POST' ? post : patch;
     if (reply instanceof Error) return Promise.reject(reply);
@@ -127,6 +129,7 @@ test(
     expect(calls[0]?.headers).toMatchObject({ 'X-Torra-Sandbox': 'sb-1' });
     expect(JSON.stringify(calls[0]?.headers).toLowerCase()).not.toContain('clean-key');
     expect(calls[0]?.body).toEqual({ mode: 'standard' });
+    expect(calls[0]?.signal).toBeInstanceOf(AbortSignal);
   },
 );
 
