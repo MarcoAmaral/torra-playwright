@@ -1,6 +1,4 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import { newClient } from '../../src/api/clients.js';
-import { recordResponses } from '../../src/guards/rate-limit.js';
 import { expect, test } from '../../src/fixtures.js';
 
 const SANDBOX = '/torra/api/sandbox';
@@ -35,26 +33,19 @@ test.fixme(
         "Deferred: the hosting platform's bot protection challenges this many requests from one address before the shop's own limit is reached; needs an environment without it.",
     },
   },
-  async ({ api, apiResponses, ownSandbox, playwright }) => {
+  async ({ api, newClient, ownSandbox }) => {
     test.setTimeout(150_000);
-    const client = recordResponses(
-      await newClient(playwright, { 'X-Torra-Sandbox': ownSandbox.id }),
-      apiResponses,
-    );
-    try {
-      const last = await sendUntilNotOk(client);
+    const client = await newClient({ 'X-Torra-Sandbox': ownSandbox.id });
+    const last = await sendUntilNotOk(client);
 
-      expect(last.status()).toBe(429);
-      expect(await last.json()).toMatchObject({ error: { code: 'rate_limited' } });
-      const retryAfter = last.headers()['retry-after'] ?? '';
-      expect(retryAfter).toMatch(/^\d+$/);
-      expect(Number(retryAfter)).toBeGreaterThanOrEqual(1);
-      expect(Number(retryAfter)).toBeLessThanOrEqual(60);
+    expect(last.status()).toBe(429);
+    expect(await last.json()).toMatchObject({ error: { code: 'rate_limited' } });
+    const retryAfter = last.headers()['retry-after'] ?? '';
+    expect(retryAfter).toMatch(/^\d+$/);
+    expect(Number(retryAfter)).toBeGreaterThanOrEqual(1);
+    expect(Number(retryAfter)).toBeLessThanOrEqual(60);
 
-      const pool = await api.get(SANDBOX);
-      expect(pool.status()).toBe(200);
-    } finally {
-      await client.dispose();
-    }
+    const pool = await api.get(SANDBOX);
+    expect(pool.status()).toBe(200);
   },
 );

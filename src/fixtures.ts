@@ -19,6 +19,7 @@ interface Fixtures {
   sandbox: string;
   api: APIRequestContext;
   ownSandbox: SandboxDto;
+  newClient: (headers?: Record<string, string>) => Promise<APIRequestContext>;
   csp: void;
   rateLimit: void;
   apiResponses: SeenResponse[];
@@ -50,6 +51,21 @@ export const test = base.extend<Fixtures>({
     });
     await use(recordResponses(api, apiResponses));
     await api.dispose();
+  },
+
+  // Request contexts that send only the headers given, so no pool sandbox leaks into them. Every
+  // response is recorded for the rateLimit guard, and the contexts are disposed after the test.
+  newClient: async ({ playwright, apiResponses }, use) => {
+    const clients: APIRequestContext[] = [];
+    await use(async (headers = {}) => {
+      const client = await playwright.request.newContext({
+        baseURL: BASE_URL,
+        extraHTTPHeaders: headers,
+      });
+      clients.push(client);
+      return recordResponses(client, apiResponses);
+    });
+    await Promise.all(clients.map((client) => client.dispose()));
   },
 
   // eslint-disable-next-line no-empty-pattern
