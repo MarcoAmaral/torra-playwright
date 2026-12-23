@@ -7,12 +7,14 @@ import {
   type SandboxDto,
 } from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
+import { rateLimitProblem, type SeenResponse } from './guards/rate-limit.js';
 
 interface Fixtures {
   sandbox: string;
   api: APIRequestContext;
   ownSandbox: SandboxDto;
   csp: void;
+  rateLimit: void;
 }
 
 export const test = base.extend<Fixtures>({
@@ -50,6 +52,22 @@ export const test = base.extend<Fixtures>({
       });
       await use();
       expect(violations, 'Content Security Policy violations in the console').toEqual([]);
+    },
+    { auto: true },
+  ],
+
+  rateLimit: [
+    async ({ page }, use) => {
+      const seen: SeenResponse[] = [];
+      page.on('response', (response) => {
+        seen.push({
+          method: response.request().method(),
+          url: response.url(),
+          status: response.status(),
+        });
+      });
+      await use();
+      expect(rateLimitProblem(seen)).toBeUndefined();
     },
     { auto: true },
   ],
