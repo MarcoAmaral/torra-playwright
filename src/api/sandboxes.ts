@@ -1,4 +1,4 @@
-import { BASE_URL } from '../env.js';
+import { BASE_URL, torraUrl } from '../env.js';
 import type { components } from './schema.js';
 
 export type SandboxDto = components['schemas']['SandboxDto'];
@@ -35,7 +35,7 @@ export async function createCleanSandbox(
   baseUrl: string = BASE_URL,
   fetchFn: typeof fetch = fetch,
 ): Promise<SandboxDto> {
-  const url = `${baseUrl.replace(/\/+$/, '')}${SANDBOX_PATH}`;
+  const url = torraUrl(SANDBOX_PATH, baseUrl);
 
   const created = await send(fetchFn, 'POST', url, {});
   if (created.status === 429) {
@@ -66,7 +66,7 @@ async function release(
   fetchFn: typeof fetch,
 ): Promise<string | undefined> {
   try {
-    const response = await fetchFn(`${baseUrl.replace(/\/+$/, '')}${SANDBOX_PATH}`, {
+    const response = await fetchFn(torraUrl(SANDBOX_PATH, baseUrl), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', 'X-Torra-Sandbox': id },
       body: JSON.stringify({ mode: 'standard' }),

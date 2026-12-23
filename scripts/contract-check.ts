@@ -3,12 +3,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { torraUrl } from '../src/env.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const specPath = resolve(root, 'openapi/openapi.json');
 const typesPath = resolve(root, 'src/api/schema.d.ts');
-const baseUrl = (process.env.BASE_URL ?? 'https://labs.marcoamaral.com').replace(/\/$/, '');
-const url = `${baseUrl}/torra/api/openapi.json`;
+const url = torraUrl('/torra/api/openapi.json');
 const maxLines = 20;
 
 async function fetchLive(): Promise<unknown> {
