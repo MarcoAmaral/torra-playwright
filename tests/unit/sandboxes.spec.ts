@@ -1,4 +1,3 @@
-import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { createCleanSandbox, pickSandbox } from '../../src/api/sandboxes.js';
 import { requireCleanKey, torraUrl } from '../../src/env.js';
@@ -8,8 +7,29 @@ interface Reply {
   body?: unknown;
 }
 interface Call {
+  method: string;
   url: string;
-  options?: { headers?: Record<string, string>; data?: unknown };
+  headers: Record<string, string>;
+  body: unknown;
+}
+
+const BASE = 'https://example.test';
+
+function fakeFetch(post: Reply | Error, patch: Reply | Error = { status: 200, body: {} }) {
+  const calls: Call[] = [];
+  const fetchFn = ((url: string, init: RequestInit) => {
+    const method = init.method ?? 'GET';
+    calls.push({
+      method,
+      url,
+      headers: (init.headers ?? {}) as Record<string, string>,
+      body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined,
+    });
+    const reply = method === 'POST' ? post : patch;
+    if (reply instanceof Error) return Promise.reject(reply);
+    return Promise.resolve(new Response(JSON.stringify(reply.body), { status: reply.status }));
+  }) as typeof fetch;
+  return { fetchFn, calls };
 }
 
 function withoutCleanKey(run: () => void) {
@@ -20,26 +40,6 @@ function withoutCleanKey(run: () => void) {
   } finally {
     if (saved !== undefined) process.env.TORRA_CLEAN_KEY = saved;
   }
-}
-
-function fakeRequest(post: Reply, patch: Reply = { status: 200, body: {} }) {
-  const calls: { post: Call[]; patch: Call[] } = { post: [], patch: [] };
-  const respond = (reply: Reply) => ({
-    status: () => reply.status,
-    ok: () => reply.status >= 200 && reply.status < 300,
-    json: () => Promise.resolve(reply.body),
-  });
-  const request = {
-    post: (url: string, options?: Call['options']) => {
-      calls.post.push({ url, options });
-      return Promise.resolve(respond(post));
-    },
-    patch: (url: string, options?: Call['options']) => {
-      calls.patch.push({ url, options });
-      return Promise.resolve(respond(patch));
-    },
-  } as unknown as APIRequestContext;
-  return { request, calls };
 }
 
 test(
@@ -56,12 +56,14 @@ test(
   'createCleanSandbox names the hourly limit when the create is refused with 429',
   { tag: ['@regression', '@unit', '@p1', '@automated'] },
   async () => {
-    const { request } = fakeRequest({
+    const { fetchFn } = fakeFetch({
       status: 429,
       body: { error: { code: 'rate_limited', message: 'slow down' } },
     });
 
-    await expect(createCleanSandbox(request, 'k')).rejects.toThrow(/10 new sandboxes an hour/);
+    await expect(createCleanSandbox('k', BASE, fetchFn)).rejects.toThrow(
+      /10 new sandboxes an hour/,
+    );
   },
 );
 
@@ -75,21 +77,21 @@ test(
       mode: 'clean',
       createdAt: '2026-01-01T00:00:00Z',
     };
-    const { request, calls } = fakeRequest(
+    const { fetchFn, calls } = fakeFetch(
       { status: 201, body: { ...sandbox, mode: 'standard' } },
       { status: 200, body: sandbox },
     );
 
-    const result = await createCleanSandbox(request, 'secret-key');
+    const result = await createCleanSandbox('secret-key', `${BASE}/`, fetchFn);
 
     expect(result).toEqual(sandbox);
-    expect(calls.patch).toHaveLength(1);
-    expect(calls.patch[0]?.url).toBe('/torra/api/sandbox');
-    expect(calls.patch[0]?.options?.headers).toMatchObject({
+    const patch = calls.find((call) => call.method === 'PATCH');
+    expect(patch?.url).toBe(`${BASE}/torra/api/sandbox`);
+    expect(patch?.headers).toMatchObject({
       'X-Torra-Sandbox': 'sb-1',
       'X-Torra-Clean-Key': 'secret-key',
     });
-    expect(calls.patch[0]?.options?.data).toEqual({ mode: 'clean', release: 'v1.0' });
+    expect(patch?.body).toEqual({ mode: 'clean', release: 'v1.0' });
   },
 );
 
@@ -97,12 +99,33 @@ test(
   'createCleanSandbox reports the status and error code of other failures',
   { tag: ['@regression', '@unit', '@p1', '@automated'] },
   async () => {
-    const { request } = fakeRequest({
-      status: 500,
-      body: { error: { code: 'boom', message: 'x' } },
-    });
+    const { fetchFn } = fakeFetch({ status: 500, body: { error: { code: 'boom', message: 'x' } } });
 
-    await expect(createCleanSandbox(request, 'k')).rejects.toThrow(/500.*boom/);
+    await expect(createCleanSandbox('k', BASE, fetchFn)).rejects.toThrow(/500.*boom/);
+  },
+);
+
+test(
+  'createCleanSandbox never puts the key in an error message',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const key = 'super-secret-key-value';
+    const created = { status: 201, body: { id: 'sb-1' } };
+    const networkError = new Error(`connect failed, headers: X-Torra-Clean-Key: ${key}`);
+    const failing = [
+      fakeFetch(networkError).fetchFn,
+      fakeFetch(created, networkError).fetchFn,
+      fakeFetch(created, { status: 500, body: { error: { code: 'boom', message: key } } }).fetchFn,
+    ];
+
+    for (const fetchFn of failing) {
+      const error: unknown = await createCleanSandbox(key, BASE, fetchFn).catch(
+        (caught: unknown) => caught,
+      );
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).not.toContain(key);
+      expect((error as Error).cause).toBeUndefined();
+    }
   },
 );
 

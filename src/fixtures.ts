@@ -29,13 +29,9 @@ export const test = base.extend<Fixtures>({
     await api.dispose();
   },
 
-  ownSandbox: async ({ playwright }, use) => {
-    const request = await playwright.request.newContext({ baseURL: BASE_URL });
-    try {
-      await use(await createCleanSandbox(request, requireCleanKey()));
-    } finally {
-      await request.dispose();
-    }
+  // eslint-disable-next-line no-empty-pattern
+  ownSandbox: async ({}, use) => {
+    await use(await createCleanSandbox(requireCleanKey()));
   },
 
   csp: [
