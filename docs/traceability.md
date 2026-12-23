@@ -75,4 +75,4 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-CONTACTAPI-03 | TC-TORRA-173 | Field lengths at the limit and one past it | Boundary value analysis | @regression @api @p1 @automated @contact | tests/api/contact.spec.ts |
 | V10-CONTACTAPI-04 | TC-TORRA-174 | Malformed emails are refused | Equivalence partitioning | @regression @api @p1 @automated @contact | tests/api/contact.spec.ts |
 | V10-CONTACTAPI-01 | TC-TORRA-175 | A message without a sandbox is refused | Equivalence partitioning | @regression @api @p2 @automated @contact | tests/api/contact.spec.ts |
-| V10-LIMIT-01 | TC-TORRA-200 | The 61st request in a minute is refused | Boundary value analysis | @regression @api @p1 @automated @sandbox | tests/api/rate-limit.spec.ts |
+| V10-LIMIT-01 | TC-TORRA-200 | The 61st request in a minute is refused | Boundary value analysis | @regression @api @p1 @automated @sandbox @slow | tests/api/rate-limit.spec.ts |
