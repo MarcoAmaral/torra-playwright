@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   createCleanSandbox,
+  makeClean,
   pickSandbox,
   releaseAllSandboxes,
   releaseSandbox,
@@ -112,6 +113,54 @@ test(
 
     const post = calls.find((call) => call.method === 'POST');
     expect(JSON.stringify(post?.headers ?? {}).toLowerCase()).not.toContain('clean-key');
+  },
+);
+
+test(
+  'makeClean sends the key and mode clean for that sandbox only',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const sandbox = { id: 'sb-1', release: 'v1.0', mode: 'clean', createdAt: '2026-01-01' };
+    const { fetchFn, calls } = fakeFetch({ status: 201 }, { status: 200, body: sandbox });
+
+    const result = await makeClean('sb-1', 'secret-key', `${BASE}/`, fetchFn);
+
+    expect(result).toEqual(sandbox);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.method).toBe('PATCH');
+    expect(calls[0]?.url).toBe(`${BASE}/torra/api/sandbox`);
+    expect(calls[0]?.headers).toMatchObject({
+      'X-Torra-Sandbox': 'sb-1',
+      'X-Torra-Clean-Key': 'secret-key',
+    });
+    expect(calls[0]?.body).toEqual({ mode: 'clean', release: 'v1.0' });
+  },
+);
+
+test(
+  'makeClean never puts the key or the id in an error',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const key = 'super-secret-key-value';
+    const id = 'sb-secret-id';
+    const networkError = new Error(`connect failed, headers: X-Torra-Clean-Key: ${key} ${id}`);
+    const failing = [
+      fakeFetch({ status: 201 }, networkError).fetchFn,
+      fakeFetch(
+        { status: 201 },
+        { status: 403, body: { error: { code: 'clean_key_required', message: `${key} ${id}` } } },
+      ).fetchFn,
+    ];
+
+    for (const fetchFn of failing) {
+      const error: unknown = await makeClean(id, key, BASE, fetchFn).catch(
+        (caught: unknown) => caught,
+      );
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).not.toContain(key);
+      expect((error as Error).message).not.toContain(id);
+      expect((error as Error).cause).toBeUndefined();
+    }
   },
 );
 

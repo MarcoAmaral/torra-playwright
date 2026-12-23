@@ -30,6 +30,24 @@ async function failure(action: string, response: Response): Promise<Error> {
   );
 }
 
+export async function makeClean(
+  id: string,
+  key: string,
+  baseUrl: string = BASE_URL,
+  fetchFn: typeof fetch = fetch,
+): Promise<SandboxDto> {
+  const cleaned = await send(fetchFn, 'PATCH', torraUrl(SANDBOX_PATH, baseUrl), {
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Torra-Sandbox': id,
+      'X-Torra-Clean-Key': key,
+    },
+    body: JSON.stringify({ mode: 'clean', release: 'v1.0' }),
+  });
+  if (!cleaned.ok) throw await failure('Switching the sandbox to clean mode', cleaned);
+  return (await cleaned.json()) as SandboxDto;
+}
+
 export async function createCleanSandbox(
   key: string,
   baseUrl: string = BASE_URL,
@@ -46,16 +64,7 @@ export async function createCleanSandbox(
   if (!created.ok) throw await failure('Creating a sandbox', created);
   const { id } = (await created.json()) as SandboxDto;
 
-  const cleaned = await send(fetchFn, 'PATCH', url, {
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Torra-Sandbox': id,
-      'X-Torra-Clean-Key': key,
-    },
-    body: JSON.stringify({ mode: 'clean', release: 'v1.0' }),
-  });
-  if (!cleaned.ok) throw await failure('Switching the sandbox to clean mode', cleaned);
-  return (await cleaned.json()) as SandboxDto;
+  return makeClean(id, key, baseUrl, fetchFn);
 }
 
 // Torra only asks for the clean key when a PATCH sets mode to clean, so a clean sandbox's id is
