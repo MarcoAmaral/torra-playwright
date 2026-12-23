@@ -63,3 +63,9 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-PRODUCTS-04 | TC-TORRA-145 | A coffee by id | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
 | V10-PRODUCTS-04 | TC-TORRA-146 | Odd ids are not found | Error guessing | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
 | V10-PRODUCTS-05 | TC-TORRA-147 | Every image is served | Equivalence partitioning | @regression @api @p2 @automated @products | tests/api/products.spec.ts |
+| V10-CONTACTAPI-01 | TC-TORRA-170 | A valid message is received | Equivalence partitioning | @smoke @api @p0 @automated @contact | tests/api/contact.spec.ts |
+| V10-CONTACTAPI-02 | TC-TORRA-171 | Each missing field is refused | Equivalence partitioning | @regression @api @p1 @automated @contact | tests/api/contact.spec.ts |
+| V10-CONTACTAPI-02 | TC-TORRA-172 | Blank fields are refused | Equivalence partitioning | @regression @api @p2 @automated @contact | tests/api/contact.spec.ts |
+| V10-CONTACTAPI-03 | TC-TORRA-173 | Field lengths at the limit and one past it | Boundary value analysis | @regression @api @p1 @automated @contact | tests/api/contact.spec.ts |
+| V10-CONTACTAPI-04 | TC-TORRA-174 | Malformed emails are refused | Equivalence partitioning | @regression @api @p1 @automated @contact | tests/api/contact.spec.ts |
+| V10-CONTACTAPI-01 | TC-TORRA-175 | A message without a sandbox is refused | Equivalence partitioning | @regression @api @p2 @automated @contact | tests/api/contact.spec.ts |
