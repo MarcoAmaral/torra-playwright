@@ -14,7 +14,9 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:unit": "TORRA_SKIP_POOL=1 playwright test --grep @unit --project=desktop-chromium",
     "contract:update": "node scripts/contract-check.ts --update",
-    "contract:check": "node scripts/contract-check.ts"
+    "contract:check": "node scripts/contract-check.ts",
+    "trace:update": "node scripts/trace.ts --update",
+    "trace:check": "node scripts/trace.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

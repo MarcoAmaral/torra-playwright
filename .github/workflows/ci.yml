@@ -30,6 +30,8 @@ jobs:
       - run: npm run typecheck
       - name: Contract check (Torra's OpenAPI changed?)
         run: npm run contract:check
+      - name: Trace check (cases, specs and matrix agree?)
+        run: npm run trace:check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:unit
       - name: Note that the smoke suite is skipped
