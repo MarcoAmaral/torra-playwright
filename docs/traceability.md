@@ -88,3 +88,9 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-A11Y-02 | TC-TORRA-221 | The contact form works by keyboard alone | Use case | @regression @e2e @p1 @automated @a11y | tests/a11y/keyboard.spec.ts |
 | V10-A11Y-02 | TC-TORRA-222 | The reset dialog opens and closes by keyboard | State transition | @regression @e2e @p2 @automated @a11y | tests/a11y/keyboard.spec.ts |
 | V10-A11Y-02 | TC-TORRA-223 | A shop filter is chosen by keyboard | Use case | @regression @e2e @p2 @automated @a11y | tests/a11y/keyboard.spec.ts |
+| V10-VISUAL-01 | TC-TORRA-240 | The home page looks as approved | Equivalence partitioning | @regression @e2e @p2 @automated @visual | tests/visual/pages.spec.ts |
+| V10-VISUAL-01 | TC-TORRA-241 | The shop looks as approved | Equivalence partitioning | @regression @e2e @p2 @automated @visual | tests/visual/pages.spec.ts |
+| V10-VISUAL-01 | TC-TORRA-242 | A coffee page looks as approved | Equivalence partitioning | @regression @e2e @p2 @automated @visual | tests/visual/pages.spec.ts |
+| V10-VISUAL-01 | TC-TORRA-243 | The contact page looks as approved | Equivalence partitioning | @regression @e2e @p2 @automated @visual | tests/visual/pages.spec.ts |
+| V10-VISUAL-01 | TC-TORRA-244 | The API docs look as approved | Equivalence partitioning | @regression @e2e @p2 @automated @visual | tests/visual/pages.spec.ts |
+| V10-VISUAL-01 | TC-TORRA-245 | The not-found page looks as approved | Equivalence partitioning | @regression @e2e @p2 @automated @visual | tests/visual/pages.spec.ts |
