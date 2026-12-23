@@ -6,6 +6,16 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | --- | --- | --- | --- | --- | --- |
 | V10-SHELL-01 | TC-TORRA-001 | The site root redirects to Torra and the shell shows its landmarks | Use case | @smoke @e2e @p0 @automated @shell | tests/ui/shell.spec.ts |
 | V10-SHELL-02 | TC-TORRA-002 | The release picker shows v1.0 and the cart is empty | Checklist-based | @smoke @e2e @p0 @automated @shell | tests/ui/shell.spec.ts |
+| V10-SHELL-03 | TC-TORRA-003 | Navigation leads to each page | Use case | @regression @e2e @p1 @automated @shell | tests/ui/shell.spec.ts |
+| V10-SHELL-04 | TC-TORRA-004 | The skip link moves focus to the main content | Use case | @regression @e2e @p2 @automated @shell | tests/ui/shell.spec.ts |
+| V10-SHELL-05 | TC-TORRA-005 | The release picker offers the shipped releases | Decision table | @regression @e2e @p2 @automated @shell | tests/ui/shell.spec.ts |
+| V10-SHELL-06 | TC-TORRA-006 | Closing the reset dialog sends nothing | State transition | @regression @e2e @p2 @automated @shell | tests/ui/reset.spec.ts |
+| V10-SHELL-06 | TC-TORRA-007 | Reset sends one request and says so | State transition | @regression @e2e @p1 @automated @shell | tests/ui/reset.spec.ts |
+| V10-SHELL-07 | TC-TORRA-008 | An unknown address shows the not-found page | Equivalence partitioning | @regression @e2e @p2 @automated @shell | tests/ui/not-found.spec.ts |
+| V10-HOME-01 | TC-TORRA-020 | The home page leads to the shop | Use case | @smoke @e2e @p1 @automated @home | tests/ui/home.spec.ts |
+| V10-HOME-02 | TC-TORRA-021 | The home page features four coffees | Equivalence partitioning | @regression @e2e @p2 @automated @home | tests/ui/home.spec.ts |
+| V10-HOME-03 | TC-TORRA-022 | With reduced motion the hero shows the pouch image | Error guessing | @regression @e2e @p2 @automated @home | tests/ui/home.spec.ts |
+| V10-HOME-01 | TC-TORRA-023 | The home page has the shop title | Equivalence partitioning | @regression @e2e @p3 @automated @home | tests/ui/home.spec.ts |
 | V10-SHOP-01 | TC-TORRA-030 | The shop lists seven coffees | Equivalence partitioning | @smoke @e2e @p0 @automated @shop | tests/ui/shop.spec.ts |
 | V10-PLATFORM-01 | TC-TORRA-110 | The health endpoint reports ok | Use case | @smoke @api @p0 @automated @platform | tests/api/health.spec.ts |
 | V10-PLATFORM-02 | TC-TORRA-111 | The releases list names a shipped latest release | Use case | @smoke @api @p0 @automated @platform | tests/api/releases.spec.ts |

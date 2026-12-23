@@ -1,4 +1,5 @@
 import { BasePage } from './BasePage.js';
+import { ResetDialog } from './ResetDialog.js';
 
 export class ShellPage extends BasePage {
   readonly skipLink = this.page.getByRole('link', { name: 'Skip to main content' });
@@ -8,4 +9,22 @@ export class ShellPage extends BasePage {
   readonly cart = this.page.getByRole('link', { name: /^Cart/ });
   readonly main = this.page.getByRole('main');
   readonly footer = this.page.getByRole('contentinfo');
+  readonly resetButton = this.footer.getByRole('button', { name: 'Reset practice data' });
+
+  navLink(name: 'Shop' | 'Contact' | 'API') {
+    return this.nav.getByRole('link', { name, exact: true });
+  }
+
+  async openNav(name: 'Shop' | 'Contact' | 'API'): Promise<void> {
+    await this.navLink(name).click();
+  }
+
+  async openReset(): Promise<ResetDialog> {
+    await this.resetButton.click();
+    return new ResetDialog(this.page);
+  }
+
+  async pressKey(key: string): Promise<void> {
+    await this.page.keyboard.press(key);
+  }
 }
