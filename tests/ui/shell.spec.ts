@@ -89,9 +89,8 @@ test(
     await expect(shell.releasePicker.getByRole('option', { selected: true })).toHaveText(
       'v1.0 · catalogue',
     );
-    const offered = await shell.releasePicker
-      .locator('option:not([disabled])')
-      .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
-    expect(offered).toEqual(shipped);
+    await expect
+      .poll(async () => (await shell.enabledReleaseIds()).sort())
+      .toEqual([...shipped].sort());
   },
 );

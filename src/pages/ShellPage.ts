@@ -15,6 +15,14 @@ export class ShellPage extends BasePage {
     return this.nav.getByRole('link', { name, exact: true });
   }
 
+  async enabledReleaseIds(): Promise<string[]> {
+    const ids: string[] = [];
+    for (const option of await this.releasePicker.getByRole('option').all()) {
+      if (await option.isEnabled()) ids.push((await option.getAttribute('value')) ?? '');
+    }
+    return ids;
+  }
+
   async openNav(name: 'Shop' | 'Contact' | 'API'): Promise<void> {
     await this.navLink(name).click();
   }
