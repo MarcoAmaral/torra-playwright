@@ -26,6 +26,7 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-SHOP-03 | TC-TORRA-037 | Stock labels around the low-stock limit | Boundary value analysis | @regression @e2e @p2 @automated @shop | tests/ui/shop.spec.ts |
 | V10-SHOP-04 | TC-TORRA-038 | A card leads to its coffee | Use case | @smoke @e2e @p1 @automated @shop | tests/ui/shop.spec.ts |
 | V10-SHOP-04 | TC-TORRA-039 | A card shows notes and the 250 g price | Equivalence partitioning | @regression @e2e @p2 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SANDBOX-06 | TC-TORRA-040 | A stale sandbox cookie is replaced | Error guessing | @regression @e2e @p2 @automated @shop | tests/ui/desktop-only/stale-sandbox.spec.ts |
 | V10-COFFEE-01 | TC-TORRA-050 | The coffee page lists its specs | Equivalence partitioning | @regression @e2e @p1 @automated @coffee | tests/ui/coffee.spec.ts |
 | V10-COFFEE-02 | TC-TORRA-051 | The size picker changes the price | Decision table | @regression @e2e @p1 @automated @coffee | tests/ui/coffee.spec.ts |
 | V10-COFFEE-02 | TC-TORRA-052 | Every coffee's 1 kg price matches the catalogue | Equivalence partitioning | @regression @e2e @p1 @automated @coffee | tests/ui/coffee.spec.ts |

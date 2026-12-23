@@ -16,6 +16,10 @@ export default defineConfig({
       name: 'desktop-chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
-    { name: 'phone', testIgnore: /tests\/(api|unit)\//, use: { ...devices['Pixel 7'] } },
+    {
+      name: 'phone',
+      testIgnore: /tests\/(api|unit|ui\/desktop-only)\//,
+      use: { ...devices['Pixel 7'] },
+    },
   ],
 });

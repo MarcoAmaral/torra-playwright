@@ -99,3 +99,13 @@
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open the shop.
 - **Expected:** The Sul de Minas card shows the notes (Orange) and the 250 g price $15.90.
+
+### TC-TORRA-040 A stale sandbox cookie is replaced
+
+- **Basis:** V10-SANDBOX-06
+- **Technique:** Error guessing
+- **Tags:** @regression @e2e @p2 @automated @shop
+- **Spec:** tests/ui/desktop-only/stale-sandbox.spec.ts
+- **Preconditions:** A browser with no sandbox header and a torra_sandbox cookie holding a random UUID.
+- **Steps:** 1. Open the shop.
+- **Expected:** The shop lists seven coffees and the page sent exactly one POST /torra/api/sandbox.
