@@ -2,8 +2,8 @@ import { ShellPage } from '../../src/pages/ShellPage.js';
 import { expect, test } from '../../src/fixtures.js';
 
 test(
-  'the site root redirects to Torra and the shell shows its landmarks',
-  { tag: ['@smoke', '@e2e', '@p0', '@automated'] },
+  'TC-TORRA-001 the site root redirects to Torra and the shell shows its landmarks',
+  { tag: ['@smoke', '@e2e', '@p0', '@automated', '@shell'] },
   async ({ page }) => {
     // goto-ok: the redirect from the site root is what this test checks
     await page.goto('/');
@@ -21,8 +21,8 @@ test(
 );
 
 test(
-  'the release picker shows v1.0 and the cart is empty',
-  { tag: ['@smoke', '@e2e', '@p0', '@automated'] },
+  'TC-TORRA-002 the release picker shows v1.0 and the cart is empty',
+  { tag: ['@smoke', '@e2e', '@p0', '@automated', '@shell'] },
   async ({ page }) => {
     const shell = new ShellPage(page);
 

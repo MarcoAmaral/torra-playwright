@@ -2,8 +2,8 @@ import { ShopPage } from '../../src/pages/ShopPage.js';
 import { expect, test } from '../../src/fixtures.js';
 
 test(
-  'the shop lists seven coffees',
-  { tag: ['@smoke', '@e2e', '@p0', '@automated'] },
+  'TC-TORRA-030 the shop lists seven coffees',
+  { tag: ['@smoke', '@e2e', '@p0', '@automated', '@shop'] },
   async ({ page }) => {
     const shop = new ShopPage(page);
 

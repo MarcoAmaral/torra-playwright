@@ -4,8 +4,8 @@ import { expect, test } from '../../src/fixtures.js';
 type ReleasesDto = components['schemas']['ReleasesDto'];
 
 test(
-  'the releases list names a shipped latest release',
-  { tag: ['@smoke', '@api', '@p0', '@automated'] },
+  'TC-TORRA-111 the releases list names a shipped latest release',
+  { tag: ['@smoke', '@api', '@p0', '@automated', '@platform'] },
   async ({ api }) => {
     const response = await api.get('/torra/api/releases');
     const body = (await response.json()) as ReleasesDto;
