@@ -1,0 +1,583 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/torra/api/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/torra/api/releases": {
+      "get": {
+        "operationId": "ReleasesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleasesDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "releases"
+        ]
+      }
+    },
+    "/torra/api/sandbox": {
+      "post": {
+        "operationId": "SandboxController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "sandbox"
+        ]
+      },
+      "get": {
+        "operationId": "SandboxController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "sandbox"
+        ]
+      },
+      "patch": {
+        "operationId": "SandboxController_update",
+        "parameters": [
+          {
+            "name": "x-torra-clean-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSandboxDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "sandbox"
+        ]
+      }
+    },
+    "/torra/api/sandbox/reset": {
+      "post": {
+        "operationId": "SandboxController_reset",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Puts the coffees back as they were and deletes sent messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "sandbox"
+        ]
+      }
+    },
+    "/torra/api/products": {
+      "get": {
+        "operationId": "ProductsController_list",
+        "parameters": [
+          {
+            "name": "roast",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "light",
+                "medium",
+                "medium-dark",
+                "dark"
+              ]
+            }
+          },
+          {
+            "name": "origin",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Minas Gerais",
+                "São Paulo",
+                "Blend"
+              ]
+            }
+          },
+          {
+            "name": "brewMethod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "espresso",
+                "filter",
+                "french-press",
+                "moka",
+                "cold-brew"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/torra/api/products/{id}": {
+      "get": {
+        "operationId": "ProductsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No coffee with that id."
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/torra/api/contact": {
+      "post": {
+        "operationId": "ContactController_send",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactReceiptDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing, blank, too long or not an email."
+          }
+        },
+        "tags": [
+          "contact"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Torra API",
+    "description": "",
+    "version": "0.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "ReleaseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "v1.0",
+              "v1.1",
+              "v2.0",
+              "v2.1",
+              "v3.0",
+              "v3.1",
+              "v4.0"
+            ]
+          },
+          "shipped": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "shipped"
+        ]
+      },
+      "ReleasesDto": {
+        "type": "object",
+        "properties": {
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseDto"
+            }
+          },
+          "latest": {
+            "type": "string",
+            "enum": [
+              "v1.0",
+              "v1.1",
+              "v2.0",
+              "v2.1",
+              "v3.0",
+              "v3.1",
+              "v4.0"
+            ]
+          }
+        },
+        "required": [
+          "releases",
+          "latest"
+        ]
+      },
+      "SandboxDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "release": {
+            "type": "string",
+            "enum": [
+              "v1.0",
+              "v1.1",
+              "v2.0",
+              "v2.1",
+              "v3.0",
+              "v3.1",
+              "v4.0"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "clean",
+              "hunt"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "release",
+          "mode",
+          "createdAt"
+        ]
+      },
+      "UpdateSandboxDto": {
+        "type": "object",
+        "properties": {
+          "release": {
+            "type": "string",
+            "enum": [
+              "v1.0",
+              "v1.1",
+              "v2.0",
+              "v2.1",
+              "v3.0",
+              "v3.1",
+              "v4.0"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "clean",
+              "hunt"
+            ]
+          }
+        }
+      },
+      "PricesDto": {
+        "type": "object",
+        "properties": {
+          "250g": {
+            "type": "number",
+            "description": "Price of a 250 g pouch, in US cents.",
+            "example": 1590
+          },
+          "1kg": {
+            "type": "number",
+            "description": "Price of a 1 kg bag, in US cents.",
+            "example": 5650
+          }
+        },
+        "required": [
+          "250g",
+          "1kg"
+        ]
+      },
+      "ProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "sul-de-minas"
+          },
+          "name": {
+            "type": "string",
+            "example": "Sul de Minas"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "Minas Gerais",
+              "São Paulo",
+              "Blend"
+            ]
+          },
+          "region": {
+            "type": "string",
+            "example": "Sul de Minas, MG"
+          },
+          "farm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null for blends."
+          },
+          "variety": {
+            "type": "string"
+          },
+          "process": {
+            "type": "string"
+          },
+          "roast": {
+            "type": "string",
+            "enum": [
+              "light",
+              "medium",
+              "medium-dark",
+              "dark"
+            ]
+          },
+          "notes": {
+            "description": "Tasting notes.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "brewMethods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "espresso",
+                "filter",
+                "french-press",
+                "moka",
+                "cold-brew"
+              ]
+            }
+          },
+          "score": {
+            "type": "number",
+            "description": "Cupping score out of 100."
+          },
+          "harvest": {
+            "type": "number",
+            "example": 2026
+          },
+          "description": {
+            "type": "string"
+          },
+          "prices": {
+            "$ref": "#/components/schemas/PricesDto"
+          },
+          "stock": {
+            "type": "number",
+            "description": "Pouches in stock."
+          },
+          "image": {
+            "type": "string",
+            "description": "Image file name, served by the shop at /torra/img/{image}."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "origin",
+          "region",
+          "farm",
+          "variety",
+          "process",
+          "roast",
+          "notes",
+          "brewMethods",
+          "score",
+          "harvest",
+          "description",
+          "prices",
+          "stock",
+          "image"
+        ]
+      },
+      "ProductListDto": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductDto"
+            }
+          }
+        },
+        "required": [
+          "products"
+        ]
+      },
+      "ContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "Ana Souza"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "example": "ana@example.com"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Wholesale"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "example": "Do you sell 5 kg bags?"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "subject",
+          "message"
+        ]
+      },
+      "ContactReceiptDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt"
+        ]
+      }
+    }
+  }
+}
