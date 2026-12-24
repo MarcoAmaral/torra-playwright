@@ -353,7 +353,6 @@
                   "  pm.response.to.have.status(200);",
                   "  const sandbox = pm.response.json();",
                   "  pm.expect(sandbox.release).to.equal('v1.0');",
-                  "  pm.collectionVariables.set('sandboxMode', sandbox.mode);",
                   "});"
                 ]
               }
@@ -391,6 +390,22 @@
         {
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The mode this sandbox is in now, read here so the case does not depend on another request.",
+                  "const id = pm.request.headers.get('X-Torra-Sandbox');",
+                  "pm.sendRequest({ url: pm.variables.replaceIn('{{baseUrl}}/torra/api/sandbox'), method: 'GET', header: { 'X-Torra-Sandbox': id } }, (error, response) => {",
+                  "  if (error || response.code !== 200) {",
+                  "    throw new Error('Could not read the sandbox mode: ' + (error ? error.message : response.code));",
+                  "  }",
+                  "  pm.variables.set('modeBefore', response.json().mode);",
+                  "});"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -399,7 +414,7 @@
                   "  pm.response.to.have.status(200);",
                   "  const sandbox = pm.response.json();",
                   "  pm.expect(sandbox.release).to.equal('v1.0');",
-                  "  pm.expect(sandbox.mode).to.equal(pm.collectionVariables.get('sandboxMode'));",
+                  "  pm.expect(sandbox.mode).to.equal(pm.variables.get('modeBefore'));",
                   "});"
                 ]
               }

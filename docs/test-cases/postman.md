@@ -32,7 +32,7 @@ collection's first script gives every request the sandbox in `sandboxId` (it cre
 - **Spec:** postman/torra.postman_collection.json
 - **Preconditions:** A clean v1.0 sandbox in sandboxId.
 - **Steps:** 1. GET /torra/api/sandbox with the sandbox.
-- **Expected:** Status 200 and release v1.0. The mode is kept for the next case.
+- **Expected:** Status 200 and release v1.0.
 
 ### TC-TORRA-263 Sandbox update keeps release v1.0 and the mode in the collection
 
@@ -41,8 +41,8 @@ collection's first script gives every request the sandbox in `sandboxId` (it cre
 - **Tags:** @regression @api @p2 @automated @postman
 - **Spec:** postman/torra.postman_collection.json
 - **Preconditions:** A clean v1.0 sandbox in sandboxId.
-- **Steps:** 1. PATCH /torra/api/sandbox with {"release":"v1.0"}.
-- **Expected:** Status 200, release v1.0 and the mode the previous request returned. Runs right after TC-TORRA-262.
+- **Steps:** 1. GET /torra/api/sandbox to read the mode. 2. PATCH /torra/api/sandbox with {"release":"v1.0"}.
+- **Expected:** Status 200, release v1.0 and the mode step 1 returned.
 
 ### TC-TORRA-264 Products list has seven coffees in the collection
 
