@@ -10,6 +10,8 @@ access to Torra's source.
 The suite runs against Torra in clean mode (no bugs), where every test is expected to pass. Clean mode needs a key
 that only Marco and this repo's CI hold. Without the key only the unit tests run.
 
+The latest nightly report is on [GitHub Pages](https://marcoamaral.github.io/torra-playwright/).
+
 ## What it covers
 
 v1.0, end to end, with every test traced to a written test case:
@@ -119,7 +121,8 @@ Every test carries one tag from each of the first four groups, so CI can filter 
   then the smoke suite. The smoke suite needs the `TORRA_CLEAN_KEY` secret; when the secret is absent (a fork) the step
   is skipped and a notice says so. The HTML report is uploaded as `playwright-report` for 14 days.
 - **Nightly:** everything, including the screenshots, in the Playwright container, then the Postman collection with
-  Newman. Reports are uploaded as `playwright-report` and `newman-report`.
+  Newman. Reports are uploaded as `playwright-report` and `newman-report`. On `main`, the Playwright report is also
+  published to GitHub Pages, but only when every sandbox of the run was switched back to standard.
 - **Manual:** a job that renders new screenshots in the container.
 - **By label:** a workflow started with `workflow_dispatch` must already be on the default branch, so a pull request can
   start the two long jobs with a label instead. Adding `run-regression` runs the nightly job on the pull request's
