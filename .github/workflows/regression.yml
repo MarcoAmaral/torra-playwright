@@ -49,7 +49,7 @@ jobs:
         id: release
         if: ${{ always() }}
         run: |
-          if [ -e .torra/release-failed ]; then echo "failed=true" >> "$GITHUB_OUTPUT"; else echo "failed=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -e .torra/release-failed ] || [ -e .torra/pending ]; then echo "failed=true" >> "$GITHUB_OUTPUT"; else echo "failed=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.release.outputs.failed == 'false' }}
         with:

@@ -52,6 +52,7 @@ export async function createCleanSandbox(
   key: string,
   baseUrl: string = BASE_URL,
   fetchFn: typeof fetch = fetch,
+  onCreated?: (id: string) => void,
 ): Promise<SandboxDto> {
   const url = torraUrl(SANDBOX_PATH, baseUrl);
 
@@ -63,6 +64,7 @@ export async function createCleanSandbox(
   }
   if (!created.ok) throw await failure('Creating a sandbox', created);
   const { id } = (await created.json()) as SandboxDto;
+  onCreated?.(id);
 
   return makeClean(id, key, baseUrl, fetchFn);
 }

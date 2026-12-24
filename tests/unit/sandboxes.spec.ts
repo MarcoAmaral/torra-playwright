@@ -325,3 +325,18 @@ test(
     );
   },
 );
+
+test(
+  'createCleanSandbox reports the new id before it switches the sandbox to clean',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const { fetchFn, calls } = fakeFetch({ status: 201, body: { id: 'sb-new' } });
+    const seen: string[] = [];
+
+    await createCleanSandbox('k', BASE, fetchFn, (id) => {
+      seen.push(`${id} after ${calls.length} calls`);
+    });
+
+    expect(seen).toEqual(['sb-new after 1 calls']);
+  },
+);

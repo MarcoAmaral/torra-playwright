@@ -43,12 +43,12 @@ jobs:
           TORRA_CLEAN_KEY: ${{ secrets.TORRA_CLEAN_KEY }}
         run: npm run test:smoke
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && hashFiles('.torra/release-failed') == '' }}
+        if: ${{ !cancelled() && hashFiles('.torra/release-failed', '.torra/pending') == '' }}
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
           if-no-files-found: ignore
       - name: Retry the sandbox release
-        if: ${{ always() && hashFiles('.torra/release-failed') != '' }}
+        if: ${{ always() && hashFiles('.torra/release-failed', '.torra/pending') != '' }}
         run: node scripts/release-pool.ts

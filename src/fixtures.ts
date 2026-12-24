@@ -1,7 +1,7 @@
 import { expect, test as base, type APIRequestContext } from '@playwright/test';
-import { POOL_ENV, createCleanSandbox, pickSandbox, type SandboxDto } from './api/sandboxes.js';
+import { POOL_ENV, pickSandbox, type SandboxDto } from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
-import { releaseAndMark } from './release-marker.js';
+import { createPendingSandbox, releaseAndMark } from './release-marker.js';
 import {
   challengeProblem,
   checkNoRetry,
@@ -66,7 +66,7 @@ export const test = base.extend<Fixtures>({
   // eslint-disable-next-line no-empty-pattern
   ownSandbox: async ({}, use, testInfo) => {
     checkNoRetry(testInfo.retry);
-    const sandbox = await createCleanSandbox(requireCleanKey());
+    const sandbox = await createPendingSandbox(requireCleanKey());
     await use(sandbox);
     await releaseAndMark([sandbox.id]);
   },
