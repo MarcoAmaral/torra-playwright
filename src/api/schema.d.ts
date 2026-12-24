@@ -304,6 +304,7 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Clean mode needs the X-Torra-Clean-Key header. Setting the release of a clean sandbox without it puts the sandbox back in standard mode. */
             200: {
                 headers: {
                     [name: string]: unknown;
