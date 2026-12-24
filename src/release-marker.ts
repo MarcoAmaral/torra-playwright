@@ -1,5 +1,5 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
-import { releaseAllSandboxes } from './api/sandboxes.js';
+import { releaseAllSandboxes } from './api/sandboxes.ts';
 
 // Both files live outside every path a workflow uploads. The marker means "a sandbox may still be
 // clean": CI withholds the reports when it exists and retries the release from these files.
