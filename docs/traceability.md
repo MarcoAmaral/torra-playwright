@@ -37,7 +37,7 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-COFFEE-05 | TC-TORRA-057 | Odd coffee ids show the not-found page | Error guessing | @regression @e2e @p1 @automated @coffee | tests/ui/coffee.spec.ts |
 | V10-COFFEE-01 | TC-TORRA-058 | All coffees goes back to the shop | Use case | @regression @e2e @p3 @automated @coffee | tests/ui/coffee.spec.ts |
 | V10-COFFEE-02 | TC-TORRA-059 | A sold-out coffee says so on its page | Equivalence partitioning | @regression @e2e @p2 @automated @coffee | tests/ui/coffee.spec.ts |
-| V10-COFFEE-05 | TC-TORRA-060 | A null byte in a coffee address is refused, never a server error | Error guessing | @regression @api @p2 @automated @coffee | tests/api/coffee-address.spec.ts |
+| V10-COFFEE-05 | TC-TORRA-060 | A null byte in a coffee address is answered 400 | Error guessing | @regression @api @p2 @automated @coffee | tests/api/coffee-address.spec.ts |
 | V10-CONTACT-01 | TC-TORRA-070 | The form has labelled fields | Checklist-based | @smoke @e2e @p1 @automated @contact | tests/ui/contact.spec.ts |
 | V10-CONTACT-02 | TC-TORRA-071 | A valid message is sent | Use case | @smoke @e2e @p0 @automated @contact | tests/ui/contact.spec.ts |
 | V10-CONTACT-03 | TC-TORRA-072 | An empty form shows every error and sends nothing | Equivalence partitioning | @regression @e2e @p1 @automated @contact | tests/ui/contact.spec.ts |

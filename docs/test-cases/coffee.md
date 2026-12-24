@@ -100,7 +100,7 @@
 - **Steps:** 1. Open São Paulo Catuaí.
 - **Expected:** The page says "Sold out".
 
-### TC-TORRA-060 A null byte in a coffee address is refused, never a server error
+### TC-TORRA-060 A null byte in a coffee address is answered 400
 
 - **Basis:** V10-COFFEE-05
 - **Technique:** Error guessing
