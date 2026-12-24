@@ -5,6 +5,7 @@ export type SandboxDto = components['schemas']['SandboxDto'];
 
 export const POOL_ENV = 'TORRA_POOL';
 
+const REQUEST_TIMEOUT_MS = 10_000;
 const SANDBOX_PATH = '/torra/api/sandbox';
 
 // These calls carry the clean key, so they use Node's fetch: Playwright's request API
@@ -15,11 +16,16 @@ async function send(
   url: string,
   init: RequestInit,
 ): Promise<Response> {
-  try {
-    return await fetchFn(url, { ...init, method });
-  } catch {
-    throw new Error(`${method} ${SANDBOX_PATH} failed: network error`);
-  }
+  // Only a reason string leaves this function: the error itself could name the host or headers.
+  const result = await fetchFn(url, {
+    ...init,
+    method,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  }).catch((error: unknown) =>
+    error instanceof Error && error.name === 'TimeoutError' ? 'timed out' : 'network error',
+  );
+  if (typeof result === 'string') throw new Error(`${method} ${SANDBOX_PATH} failed: ${result}`);
+  return result;
 }
 
 async function failure(action: string, response: Response): Promise<Error> {
@@ -81,7 +87,7 @@ async function release(
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', 'X-Torra-Sandbox': id },
       body: JSON.stringify({ mode: 'standard' }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     return response.ok ? undefined : `HTTP ${response.status}`;
   } catch {

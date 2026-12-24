@@ -340,3 +340,19 @@ test(
     expect(seen).toEqual(['sb-new after 1 calls']);
   },
 );
+
+test(
+  'createCleanSandbox gives every request a timeout and says "timed out" without the id or key',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const timeout = new DOMException('The operation timed out.', 'TimeoutError');
+    const { fetchFn, calls } = fakeFetch({ status: 201, body: { id: 'sb-secret-id' } }, timeout);
+
+    const error: unknown = await createCleanSandbox('secret-key', BASE, fetchFn).catch(
+      (caught: unknown) => caught,
+    );
+
+    expect(calls.map((call) => call.signal instanceof AbortSignal)).toEqual([true, true]);
+    expect((error as Error).message).toBe('PATCH /torra/api/sandbox failed: timed out');
+  },
+);
