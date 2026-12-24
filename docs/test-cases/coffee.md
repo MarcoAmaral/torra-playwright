@@ -8,7 +8,7 @@
 - **Spec:** tests/ui/coffee.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open /torra/coffee/sul-de-minas.
-- **Expected:** About this coffee lists Farm Sítio Água Limpa, Region Sul de Minas, MG, Variety Mundo Novo, Process Washed, Roast Light, Tasting notes Orange, Honey, Black tea, Brew it as Filter, Cold brew, Score 85 / 100, Harvest 2026.
+- **Expected:** About this coffee lists, in this order, Farm Sítio Água Limpa, Region Sul de Minas, MG, Variety Mundo Novo, Process Washed, Roast Light, Tasting notes Orange, Honey, Black tea, Brew it as Filter, Cold brew, Score 85 / 100, Harvest 2026.
 
 ### TC-TORRA-051 The size picker changes the price
 

@@ -58,7 +58,7 @@ Postman collection with Newman, reports in `newman/`).
   test (040) make for themselves, and 2 for Newman. TC-TORRA-200, the rate-limit case, is deferred (`test.fixme`): the
   hosting platform's bot protection answers rapid traffic before the shop's own limit does.
 - **Page objects.** UI tests use page objects that hold the locators and actions and never assert. Locators are roles,
-  labels and test ids, never CSS structure.
+  labels and text, never CSS structure.
 - **Typed API.** `src/api/schema.d.ts` is generated from the OpenAPI document with `openapi-typescript`.
 - **Projects.** `desktop-chromium` (1440x900) and `phone` (Pixel 7, UI tests only). One worker, one retry in CI.
 

@@ -9,24 +9,23 @@ test(
   { tag: ['@regression', '@e2e', '@p1', '@automated', '@coffee'] },
   async ({ page }) => {
     const coffee = new CoffeePage(page);
-    const specs: Record<string, string> = {
-      Farm: 'Sítio Água Limpa',
-      Region: 'Sul de Minas, MG',
-      Variety: 'Mundo Novo',
-      Process: 'Washed',
-      Roast: 'Light',
-      'Tasting notes': 'Orange, Honey, Black tea',
-      'Brew it as': 'Filter, Cold brew',
-      Score: '85 / 100',
-      Harvest: '2026',
-    };
+    const specs: [string, string][] = [
+      ['Farm', 'Sítio Água Limpa'],
+      ['Region', 'Sul de Minas, MG'],
+      ['Variety', 'Mundo Novo'],
+      ['Process', 'Washed'],
+      ['Roast', 'Light'],
+      ['Tasting notes', 'Orange, Honey, Black tea'],
+      ['Brew it as', 'Filter, Cold brew'],
+      ['Score', '85 / 100'],
+      ['Harvest', '2026'],
+    ];
 
     await coffee.goto('/coffee/sul-de-minas');
 
     await expect(coffee.specs).toBeVisible();
-    for (const [label, value] of Object.entries(specs)) {
-      await expect(coffee.spec(label), label).toHaveText(value);
-    }
+    await expect(coffee.specTerms).toHaveText(specs.map(([label]) => label));
+    await expect(coffee.specValues).toHaveText(specs.map(([, value]) => value));
   },
 );
 
@@ -75,7 +74,8 @@ test(
 
     await coffee.goto('/coffee/espresso-blend');
 
-    await expect(coffee.spec('Farm')).toHaveText('Several farms');
+    await expect(coffee.specTerms.first()).toHaveText('Farm');
+    await expect(coffee.specValues.first()).toHaveText('Several farms');
   },
 );
 
