@@ -65,5 +65,5 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
       - name: Retry the sandbox release
-        if: ${{ always() && steps.release.outputs.failed == 'true' }}
+        if: ${{ always() && steps.release.outputs.failed != 'false' }}
         run: node scripts/release-pool.ts
