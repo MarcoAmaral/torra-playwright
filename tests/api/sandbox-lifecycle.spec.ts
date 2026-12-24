@@ -46,6 +46,7 @@ test(
       const created = await anonymous.post(SANDBOX);
       expect(created.status()).toBe(201);
       const sandbox = (await created.json()) as SandboxDto;
+      expectSchema(sandbox, 'SandboxDto');
       id = sandbox.id;
       expect(modeAndRelease(sandbox)).toEqual({ mode: 'standard', release: 'v1.0' });
 
@@ -58,14 +59,15 @@ test(
 
       const release = await own.patch(SANDBOX, { data: { release: 'v1.0' } });
       expect(release.status()).toBe(200);
-      expect(modeAndRelease((await release.json()) as SandboxDto)).toEqual({
-        mode: 'clean',
-        release: 'v1.0',
-      });
+      const releaseBody = (await release.json()) as SandboxDto;
+      expectSchema(releaseBody, 'SandboxDto');
+      expect(modeAndRelease(releaseBody)).toEqual({ mode: 'clean', release: 'v1.0' });
 
       const standard = await own.patch(SANDBOX, { data: { mode: 'standard' } });
       expect(standard.status()).toBe(200);
-      expect(((await standard.json()) as SandboxDto).mode).toBe('standard');
+      const standardBody = (await standard.json()) as SandboxDto;
+      expectSchema(standardBody, 'SandboxDto');
+      expect(standardBody.mode).toBe('standard');
 
       const reset = await own.post(`${SANDBOX}/reset`);
       expect(reset.status()).toBe(200);
