@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { releaseAllSandboxes } from '../../src/api/sandboxes.js';
+import { runGlobalSetup } from '../../src/global-setup.js';
 import {
   MARKER_FILE,
   PENDING_FILE,
@@ -252,3 +253,22 @@ for (const [name, status, text] of [
     },
   );
 }
+
+test(
+  'with TORRA_SKIP_POOL the teardown still sweeps, but releases none of the supplied pool',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const swept: (readonly string[])[] = [];
+
+    const teardown = await runGlobalSetup(
+      { TORRA_SKIP_POOL: '1', TORRA_POOL: 'supplied-1,supplied-2' },
+      (extraIds) => {
+        swept.push(extraIds);
+        return Promise.resolve();
+      },
+    );
+    await teardown();
+
+    expect(swept).toEqual([[]]);
+  },
+);
