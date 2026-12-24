@@ -44,20 +44,26 @@ jobs:
         env:
           TORRA_CLEAN_KEY: ${{ secrets.TORRA_CLEAN_KEY }}
         run: npm run postman
+      # The container writes .torra/ as root, so hashFiles() on the host cannot read it: check from inside.
+      - name: Check whether every sandbox was switched back
+        id: release
+        if: ${{ always() }}
+        run: |
+          if [ -e .torra/release-failed ]; then echo "failed=true" >> "$GITHUB_OUTPUT"; else echo "failed=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && hashFiles('.torra/release-failed') == '' }}
+        if: ${{ !cancelled() && steps.release.outputs.failed == 'false' }}
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && hashFiles('.torra/release-failed') == '' }}
+        if: ${{ !cancelled() && steps.release.outputs.failed == 'false' }}
         with:
           name: newman-report
           path: newman/
           retention-days: 14
           if-no-files-found: ignore
       - name: Retry the sandbox release
-        if: ${{ always() && hashFiles('.torra/release-failed') != '' }}
+        if: ${{ always() && steps.release.outputs.failed == 'true' }}
         run: node scripts/release-pool.ts
