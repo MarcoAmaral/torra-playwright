@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
+  # Dispatch only works once the file is on the default branch; the label works from any branch.
+  pull_request:
+    types: [labeled]
 
 permissions:
   contents: read
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   regression:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'run-regression'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: mcr.microsoft.com/playwright:v1.65.2-noble

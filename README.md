@@ -120,6 +120,10 @@ Every test carries one tag from each of the first four groups, so CI can filter 
 - **Nightly:** everything, including the screenshots, in the Playwright container, then the Postman collection with
   Newman. Reports are uploaded as `playwright-report` and `newman-report`.
 - **Manual:** a job that renders new screenshots in the container.
+- **By label:** a workflow started with `workflow_dispatch` must already be on the default branch, so a pull request can
+  start the two long jobs with a label instead. Adding `run-regression` runs the nightly job on the pull request's
+  merge commit; adding `update-screenshots` renders the screenshots. Each label costs the sandboxes of one run (the
+  nightly creates at most 8, the screenshot job 3), so add it once and remove it before adding it again.
 
 ## When Torra ships a release
 
