@@ -55,7 +55,9 @@ test(
     expect(release.status()).toBe(200);
     const releaseBody = (await release.json()) as SandboxDto;
     expectSchema(releaseBody, 'SandboxDto');
-    expect(modeAndRelease(releaseBody)).toEqual({ mode: 'clean', release: 'v1.0' });
+    expect(modeAndRelease(releaseBody)).toEqual({ mode: 'standard', release: 'v1.0' });
+
+    expect((await makeClean(id, key)).mode).toBe('clean');
 
     const standard = await own.patch(SANDBOX, { data: { mode: 'standard' } });
     expect(standard.status()).toBe(200);

@@ -410,11 +410,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('TC-TORRA-263 sandbox update keeps release v1.0 and the mode', () => {",
+                  "pm.test('TC-TORRA-263 sandbox update without the clean key keeps release v1.0 and leaves clean mode', () => {",
+                  "  pm.expect(pm.variables.get('modeBefore')).to.equal('clean');",
                   "  pm.response.to.have.status(200);",
                   "  const sandbox = pm.response.json();",
                   "  pm.expect(sandbox.release).to.equal('v1.0');",
-                  "  pm.expect(sandbox.mode).to.equal(pm.variables.get('modeBefore'));",
+                  "  pm.expect(sandbox.mode).to.equal('standard');",
                   "});"
                 ]
               }
