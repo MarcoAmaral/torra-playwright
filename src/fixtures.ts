@@ -1,7 +1,7 @@
 import { expect, test as base, type APIRequestContext } from '@playwright/test';
 import { POOL_ENV, pickSandbox, type SandboxDto } from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
-import { createPendingSandbox, releaseAndMark } from './release-marker.js';
+import { addPending, createPendingSandbox, releaseAndMark } from './release-marker.js';
 import {
   challengeProblem,
   checkNoRetry,
@@ -14,6 +14,7 @@ interface Fixtures {
   sandbox: string;
   api: APIRequestContext;
   ownSandbox: SandboxDto;
+  trackSandbox: (id: string) => void;
   newClient: (headers?: Record<string, string>) => Promise<APIRequestContext>;
   csp: void;
   rateLimit: void;
@@ -69,6 +70,18 @@ export const test = base.extend<Fixtures>({
     const sandbox = await createPendingSandbox(requireCleanKey());
     await use(sandbox);
     await releaseAndMark([sandbox.id]);
+  },
+
+  // For a test that creates a sandbox itself: register its id at once, and fixture teardown
+  // switches it back to standard mode even when the test body is abandoned by a timeout.
+  // eslint-disable-next-line no-empty-pattern
+  trackSandbox: async ({}, use) => {
+    const ids: string[] = [];
+    await use((id) => {
+      addPending(id);
+      ids.push(id);
+    });
+    if (ids.length > 0) await releaseAndMark(ids);
   },
 
   csp: [
