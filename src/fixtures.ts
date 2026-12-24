@@ -7,6 +7,7 @@ import {
   type SandboxDto,
 } from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
+import { releaseOrMark } from './release-marker.js';
 import {
   challengeProblem,
   checkNoRetry,
@@ -73,7 +74,7 @@ export const test = base.extend<Fixtures>({
     checkNoRetry(testInfo.retry);
     const sandbox = await createCleanSandbox(requireCleanKey());
     await use(sandbox);
-    await releaseSandbox(sandbox.id);
+    await releaseOrMark([sandbox.id], () => releaseSandbox(sandbox.id));
   },
 
   csp: [

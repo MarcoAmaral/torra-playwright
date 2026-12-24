@@ -2,6 +2,7 @@ import { rmSync } from 'node:fs';
 import newman from 'newman';
 import { createCleanSandbox, releaseSandbox } from '../src/api/sandboxes.ts';
 import { BASE_URL, requireCleanKey } from '../src/env.ts';
+import { markReleaseFailed } from '../src/release-marker.ts';
 import { newmanSession } from '../src/postman/session.ts';
 
 // Newman gets the sandbox id as an environment variable and nothing else. The clean key stays in
@@ -47,5 +48,8 @@ process.exitCode = await newmanSession({
   release: (id) => releaseSandbox(id),
   removeReports: () => {
     rmSync('newman', { recursive: true, force: true });
+  },
+  markFailed: (id) => {
+    markReleaseFailed([id]);
   },
 });

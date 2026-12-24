@@ -5,6 +5,7 @@ interface Deps {
   run: (sandboxId: string) => Promise<{ failures: number }>;
   release: (id: string) => Promise<void>;
   removeReports: () => void;
+  markFailed: (id: string) => void;
 }
 
 function describe(error: unknown): string {
@@ -29,6 +30,8 @@ export async function newmanSession(deps: Deps): Promise<number> {
     console.error(describe(error));
     // The sandbox may still be clean, and the reports are uploaded: do not leave anything that names it.
     deps.removeReports();
+    // CI withholds every report while this marker exists, and retries the release.
+    deps.markFailed(sandbox.id);
     console.error(
       'The Newman reports were withheld because the sandbox could not be switched back.',
     );
