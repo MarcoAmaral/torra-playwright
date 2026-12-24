@@ -117,11 +117,13 @@ test(
   async ({ page }) => {
     const contact = new ContactPage(page);
     await contact.goto('/contact');
-    await contact.fill({ Message: 'a'.repeat(2000) });
+    await contact.fill({ Message: 'a'.repeat(1999) });
 
     await contact.type('Message', 'b');
+    await expect(contact.field('Message')).toHaveValue(`${'a'.repeat(1999)}b`);
 
-    await expect(contact.field('Message')).toHaveValue('a'.repeat(2000));
+    await contact.type('Message', 'c');
+    await expect(contact.field('Message')).toHaveValue(`${'a'.repeat(1999)}b`);
   },
 );
 

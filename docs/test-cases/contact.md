@@ -57,8 +57,8 @@
 - **Tags:** @regression @e2e @p2 @automated @contact
 - **Spec:** tests/ui/contact.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
-- **Steps:** 1. Open /torra/contact. 2. Fill Message with 2000 characters. 3. Type one more character.
-- **Expected:** Message still holds exactly the 2000 characters.
+- **Steps:** 1. Open /torra/contact. 2. Fill Message with 1999 characters. 3. Type one more character. 4. Type one more character.
+- **Expected:** After step 3 Message holds 2000 characters. After step 4 it still holds exactly those 2000 characters.
 
 ### TC-TORRA-076 A double click sends one message
 
