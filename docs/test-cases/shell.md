@@ -77,5 +77,5 @@
 - **Tags:** @regression @e2e @p2 @automated @shell
 - **Spec:** tests/ui/not-found.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
-- **Steps:** 1. Open /torra/no-such-page. 2. Follow "Back to the shop".
+- **Steps:** 1. Open /torra/no-such-page. 2. Follow "Back to the home page".
 - **Expected:** The heading "Page not found" shows, and the link leads to the home page (/torra), where the heading "Brazilian coffee, roasted to order" shows.
