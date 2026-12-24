@@ -1,7 +1,7 @@
 import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
-import { POOL_ENV, createCleanSandbox, releaseAllSandboxes } from './api/sandboxes.js';
+import { POOL_ENV, createCleanSandbox } from './api/sandboxes.js';
 import { requireCleanKey } from './env.js';
-import { POOL_FILE, releaseOrMark } from './release-marker.js';
+import { POOL_FILE, releaseAndMark } from './release-marker.js';
 
 const POOL_SIZE = 3;
 
@@ -14,7 +14,7 @@ export default async function globalSetup(): Promise<(() => Promise<void>) | und
   try {
     for (let i = 0; i < POOL_SIZE; i++) ids.push((await createCleanSandbox(key)).id);
   } catch (error) {
-    await releaseOrMark(ids, () => releaseAllSandboxes(ids)).catch(() => undefined);
+    await releaseAndMark(ids).catch(() => undefined);
     throw error;
   }
   // A CI step that runs after the tests can retry the release from this file. It is never printed.
@@ -22,5 +22,5 @@ export default async function globalSetup(): Promise<(() => Promise<void>) | und
   writeFileSync(POOL_FILE, `${ids.join('\n')}\n`, { mode: 0o600 });
   chmodSync(POOL_FILE, 0o600);
   process.env[POOL_ENV] = ids.join(',');
-  return () => releaseOrMark(ids, () => releaseAllSandboxes(ids));
+  return () => releaseAndMark(ids);
 }

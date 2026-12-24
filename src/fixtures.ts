@@ -1,13 +1,7 @@
 import { expect, test as base, type APIRequestContext } from '@playwright/test';
-import {
-  POOL_ENV,
-  createCleanSandbox,
-  pickSandbox,
-  releaseSandbox,
-  type SandboxDto,
-} from './api/sandboxes.js';
+import { POOL_ENV, createCleanSandbox, pickSandbox, type SandboxDto } from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
-import { releaseOrMark } from './release-marker.js';
+import { releaseAndMark } from './release-marker.js';
 import {
   challengeProblem,
   checkNoRetry,
@@ -74,7 +68,7 @@ export const test = base.extend<Fixtures>({
     checkNoRetry(testInfo.retry);
     const sandbox = await createCleanSandbox(requireCleanKey());
     await use(sandbox);
-    await releaseOrMark([sandbox.id], () => releaseSandbox(sandbox.id));
+    await releaseAndMark([sandbox.id]);
   },
 
   csp: [

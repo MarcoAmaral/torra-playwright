@@ -1,4 +1,5 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
+import { releaseAllSandboxes } from './api/sandboxes.js';
 
 // Both files live outside every path a workflow uploads. The marker means "a sandbox may still be
 // clean": CI withholds the reports when it exists and retries the release from these files.
@@ -36,4 +37,9 @@ export async function releaseOrMark(
     mark(ids);
     throw error;
   }
+}
+
+// The one way to switch sandboxes back to standard mode: a failure leaves the marker.
+export function releaseAndMark(ids: readonly string[]): Promise<void> {
+  return releaseOrMark(ids, () => releaseAllSandboxes(ids));
 }

@@ -2,9 +2,10 @@ import { errorCode } from '../../src/api/error-code.js';
 import { coffees } from '../../src/catalogue.js';
 import type { components } from '../../src/api/schema.js';
 import { expectSchema } from '../../src/api/schema-check.js';
-import { makeClean, releaseSandbox } from '../../src/api/sandboxes.js';
+import { makeClean } from '../../src/api/sandboxes.js';
 import { requireCleanKey } from '../../src/env.js';
 import { expect, test } from '../../src/fixtures.js';
+import { releaseAndMark } from '../../src/release-marker.js';
 
 type SandboxDto = components['schemas']['SandboxDto'];
 type ProductListDto = components['schemas']['ProductListDto'];
@@ -15,7 +16,7 @@ const SANDBOX = '/torra/api/sandbox';
 const modeAndRelease = ({ mode, release }: SandboxDto) => ({ mode, release });
 
 async function releaseIfCreated(id: string | undefined): Promise<void> {
-  if (id) await releaseSandbox(id);
+  if (id) await releaseAndMark([id]);
 }
 
 test.describe.configure({ retries: 0 });

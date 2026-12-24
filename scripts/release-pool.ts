@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { releaseSandbox } from '../src/api/sandboxes.ts';
-import { MARKER_FILE, POOL_FILE } from '../src/release-marker.ts';
+import { MARKER_FILE, POOL_FILE, releaseAndMark } from '../src/release-marker.ts';
 
 // Last CI step after a failed release: tries once more to switch every sandbox this run made back
 // to standard mode. It needs no key, and prints counts only, never an id.
@@ -17,7 +16,7 @@ const ids = [...new Set([...idsIn(POOL_FILE), ...idsIn(MARKER_FILE)])];
 let failed = 0;
 for (const id of ids) {
   try {
-    await releaseSandbox(id);
+    await releaseAndMark([id]);
   } catch {
     failed++;
   }
