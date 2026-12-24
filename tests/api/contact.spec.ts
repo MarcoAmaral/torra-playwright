@@ -1,5 +1,5 @@
+import { errorCode } from '../../src/api/error-code.js';
 import { expectSchema } from '../../src/api/schema-check.js';
-import { BASE_URL } from '../../src/env.js';
 import { expect, test } from '../../src/fixtures.js';
 
 const valid = {
@@ -109,16 +109,12 @@ for (const email of ['ana', 'ana@', '@example.com']) {
 test(
   'TC-TORRA-175 a message without a sandbox is refused',
   { tag: ['@regression', '@api', '@p2', '@automated', '@contact'] },
-  async ({ playwright }) => {
-    const bare = await playwright.request.newContext({ baseURL: BASE_URL });
-    try {
-      const response = await bare.post('/torra/api/contact', { data: valid });
-      const body = (await response.json()) as { error: { code: string } };
+  async ({ newClient }) => {
+    const bare = await newClient();
 
-      expect(response.status()).toBe(401);
-      expect(body.error.code).toBe('sandbox_required');
-    } finally {
-      await bare.dispose();
-    }
+    const response = await bare.post('/torra/api/contact', { data: valid });
+
+    expect(response.status()).toBe(401);
+    expect(await errorCode(response)).toBe('sandbox_required');
   },
 );
