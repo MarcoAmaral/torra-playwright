@@ -50,9 +50,9 @@ Postman collection with Newman, reports in `newman/`).
   the end of the run, so an id left in a report or a trace no longer opens clean mode. Every sandbox is recorded in `.torra/pending` (outside every uploaded path, git-ignored, owner-only)
   before it becomes clean, and taken off it only once its switch-back is confirmed. While that file or
   `.torra/release-failed` exists, CI withholds the Playwright and Newman reports, then retries the switch-back
-  once and fails the job. This holds when a test times out or the run is killed. Traces and the job log of that run
+  once and fails the job. Global teardown also sweeps every id the run created (`.torra/created`), so a test that timed out cannot leave a sandbox clean. Traces and the job log of that run
   can still hold an id until the retry works, which is why the job fails loudly. A run killed before it finishes leaves its sandboxes
-  clean until they expire after 7 idle days.
+  clean until they expire after 7 idle days; its uploads are withheld, and the retry step runs only if the runner survives.
 - **Limits to respect.** 10 new sandboxes per IP per clock hour, 60 requests per minute per sandbox, and 60 requests
   per minute per IP for requests without a sandbox (health, releases, the docs). A push run (the smoke suite) creates
   4 sandboxes. A nightly run creates at most 8: the pool of 3, the sandboxes tests 121 and 123 and the stale-cookie
