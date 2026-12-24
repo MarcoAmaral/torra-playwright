@@ -61,6 +61,7 @@ const sandbox = {
 
 function fakeSession(run: (id: string) => Promise<{ failures: number }>) {
   const released: string[] = [];
+  const removed: string[] = [];
   const runArgs: string[] = [];
   const deps = {
     create: () => Promise.resolve(sandbox),
@@ -72,8 +73,11 @@ function fakeSession(run: (id: string) => Promise<{ failures: number }>) {
       released.push(id);
       return Promise.resolve();
     },
+    removeReports: () => {
+      removed.push('newman');
+    },
   };
-  return { deps, released, runArgs };
+  return { deps, released, removed, runArgs };
 }
 
 test(
@@ -120,5 +124,30 @@ test(
 
     expect(await newmanSession(deps)).toBe(0);
     expect(released).toEqual(['sandbox-1']);
+  },
+);
+
+test(
+  'newmanSession withholds the reports and returns 1 when the sandbox cannot be released',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const { deps, removed } = fakeSession(() => Promise.resolve({ failures: 0 }));
+    deps.release = () =>
+      Promise.reject(new Error('Switching a sandbox back to standard mode failed: HTTP 500'));
+
+    expect(await newmanSession(deps)).toBe(1);
+    expect(removed).toEqual(['newman']);
+  },
+);
+
+test(
+  'newmanSession keeps the reports when the sandbox is released',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const { deps, removed } = fakeSession(() => Promise.resolve({ failures: 1 }));
+
+    await newmanSession(deps);
+
+    expect(removed).toEqual([]);
   },
 );

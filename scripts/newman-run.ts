@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs';
 import newman from 'newman';
 import { createCleanSandbox, releaseSandbox } from '../src/api/sandboxes.ts';
 import { BASE_URL, requireCleanKey } from '../src/env.ts';
@@ -18,7 +19,17 @@ function runNewman(sandboxId: string): Promise<{ failures: number }> {
         reporters: ['cli', 'junit', 'htmlextra'],
         reporter: {
           junit: { export: 'newman/junit.xml' },
-          htmlextra: { export: 'newman/report.html' },
+          // The sandbox id is a clean-mode credential until the sandbox is released, and it appears in
+          // the sandbox response bodies, the X-Torra-Sandbox header and the sandbox cookie. These are
+          // the narrowest htmlextra options that leave none of them in the report: omitResponseBodies
+          // drops response bodies only, request bodies and the test results stay.
+          htmlextra: {
+            export: 'newman/report.html',
+            omitResponseBodies: true,
+            skipHeaders: ['X-Torra-Sandbox', 'Cookie', 'Set-Cookie'],
+            skipEnvironmentVars: ['sandboxId'],
+            skipGlobalVars: ['sandboxId'],
+          },
         },
       },
       (error, summary) => {
@@ -34,4 +45,7 @@ process.exitCode = await newmanSession({
   create: () => createCleanSandbox(key),
   run: runNewman,
   release: (id) => releaseSandbox(id),
+  removeReports: () => {
+    rmSync('newman', { recursive: true, force: true });
+  },
 });

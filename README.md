@@ -94,6 +94,8 @@ environment. It works with a sandbox of your own and needs no key: with `sandbox
 sandbox first and keeps its id. The tests pass in clean mode and can fail in standard mode by design.
 `TORRA_CLEAN_KEY=... npm run postman` runs the collection with Newman in a clean sandbox of its own and switches it back
 to standard afterwards; Newman is given the sandbox id only, never the key.
+The Newman reports (`newman/`) leave out response bodies, the sandbox header and cookie, and the `sandboxId` variable,
+so the sandbox id is not in them; if the sandbox cannot be switched back to standard, the reports are deleted.
 
 ## Tags
 
