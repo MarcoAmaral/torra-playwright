@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { releaseAllSandboxes } from '../../src/api/sandboxes.js';
 import {
   MARKER_FILE,
   PENDING_FILE,
@@ -205,3 +206,49 @@ test(
     expect(result).toEqual({ total: 5, failed: 1 });
   },
 );
+
+const BASE = 'https://example.test';
+
+function replyWith(status: number, text: string) {
+  return (() => Promise.resolve(new Response(text, { status }))) as unknown as typeof fetch;
+}
+
+test(
+  'sweepCreated treats an expired sandbox (401 sandbox_expired) as released',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const { files } = memoryFiles();
+    trackCreated('a', files);
+    const fetchFn = replyWith(401, JSON.stringify({ error: { code: 'sandbox_expired' } }));
+
+    await sweepCreated([], (ids) => releaseAllSandboxes(ids, BASE, fetchFn), files);
+
+    expect(files.read(CREATED_FILE)).toBeUndefined();
+    expect(files.read(PENDING_FILE)).toBeUndefined();
+    expect(files.read(MARKER_FILE)).toBeUndefined();
+  },
+);
+
+for (const [name, status, text] of [
+  ['a 401 sandbox_required', 401, JSON.stringify({ error: { code: 'sandbox_required' } })],
+  ['a 401 with a body that is not JSON', 401, '<html>challenge</html>'],
+  ['a 404', 404, 'Not Found'],
+] as const) {
+  test(
+    `sweepCreated keeps the files and writes the marker on ${name}`,
+    { tag: ['@regression', '@unit', '@p1', '@automated'] },
+    async () => {
+      const { files } = memoryFiles();
+      trackCreated('a', files);
+      const fetchFn = replyWith(status, text);
+
+      await expect(
+        sweepCreated([], (ids) => releaseAllSandboxes(ids, BASE, fetchFn), files),
+      ).rejects.toThrow('could not be switched back');
+
+      expect(files.read(CREATED_FILE)).toBe('a\n');
+      expect(files.read(PENDING_FILE)).toBe('a\n');
+      expect(files.read(MARKER_FILE)).toBe('a\n');
+    },
+  );
+}

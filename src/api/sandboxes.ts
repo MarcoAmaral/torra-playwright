@@ -89,9 +89,16 @@ async function release(
       body: JSON.stringify({ mode: 'standard' }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    // An unknown or expired sandbox (401, 404) can no longer be used, so it counts as released.
-    const gone = response.status === 401 || response.status === 404;
-    return response.ok || gone ? undefined : `HTTP ${response.status}`;
+    if (response.ok) return undefined;
+    // The only "gone" answer is 401 with the error code sandbox_expired: that sandbox can no longer
+    // be used. Any other failure (a 404 from routing, a 401 sandbox_required, a challenge page)
+    // leaves it possibly clean. The text carries the status only, never the body.
+    if (response.status === 401) {
+      const body = (await response.json().catch(() => undefined)) as
+        { error?: { code?: string } } | undefined;
+      if (body?.error?.code === 'sandbox_expired') return undefined;
+    }
+    return `HTTP ${response.status}`;
   } catch {
     return 'network error';
   }

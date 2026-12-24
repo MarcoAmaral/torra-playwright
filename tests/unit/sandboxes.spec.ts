@@ -357,14 +357,38 @@ test(
   },
 );
 
-for (const status of [401, 404]) {
+function releaseReply(status: number, text: string) {
+  return (() => Promise.resolve(new Response(text, { status }))) as unknown as typeof fetch;
+}
+
+test(
+  'release counts only a 401 with the code sandbox_expired as released',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const expired = releaseReply(401, JSON.stringify({ error: { code: 'sandbox_expired' } }));
+
+    await expect(releaseSandbox('sb-1', BASE, expired)).resolves.toBeUndefined();
+  },
+);
+
+for (const [name, status, text] of [
+  ['a 401 with another code', 401, JSON.stringify({ error: { code: 'sandbox_required' } })],
+  ['a 401 with a body that is not JSON', 401, '<html>sb-secret-id</html>'],
+  ['a 404', 404, JSON.stringify({ error: { code: 'sandbox_expired' } })],
+] as const) {
   test(
-    `releaseSandbox counts an unknown or expired sandbox (${status}) as released`,
+    `release fails on ${name}, naming only the status`,
     { tag: ['@regression', '@unit', '@p1', '@automated'] },
     async () => {
-      const { fetchFn } = fakeFetch({ status: 201 }, { status, body: { error: { code: 'x' } } });
+      const error: unknown = await releaseSandbox(
+        'sb-secret-id',
+        BASE,
+        releaseReply(status, text),
+      ).catch((caught: unknown) => caught);
 
-      await expect(releaseSandbox('sb-1', BASE, fetchFn)).resolves.toBeUndefined();
+      expect((error as Error).message).toBe(
+        `Switching a sandbox back to standard mode failed: HTTP ${status}`,
+      );
     },
   );
 }
