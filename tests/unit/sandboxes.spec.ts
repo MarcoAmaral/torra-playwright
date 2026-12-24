@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   createCleanSandbox,
+  makeClean,
   pickSandbox,
   releaseAllSandboxes,
   releaseSandbox,
@@ -112,6 +113,54 @@ test(
 
     const post = calls.find((call) => call.method === 'POST');
     expect(JSON.stringify(post?.headers ?? {}).toLowerCase()).not.toContain('clean-key');
+  },
+);
+
+test(
+  'makeClean sends the key and mode clean for that sandbox only',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const sandbox = { id: 'sb-1', release: 'v1.0', mode: 'clean', createdAt: '2026-01-01' };
+    const { fetchFn, calls } = fakeFetch({ status: 201 }, { status: 200, body: sandbox });
+
+    const result = await makeClean('sb-1', 'secret-key', `${BASE}/`, fetchFn);
+
+    expect(result).toEqual(sandbox);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.method).toBe('PATCH');
+    expect(calls[0]?.url).toBe(`${BASE}/torra/api/sandbox`);
+    expect(calls[0]?.headers).toMatchObject({
+      'X-Torra-Sandbox': 'sb-1',
+      'X-Torra-Clean-Key': 'secret-key',
+    });
+    expect(calls[0]?.body).toEqual({ mode: 'clean', release: 'v1.0' });
+  },
+);
+
+test(
+  'makeClean never puts the key or the id in an error',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const key = 'super-secret-key-value';
+    const id = 'sb-secret-id';
+    const networkError = new Error(`connect failed, headers: X-Torra-Clean-Key: ${key} ${id}`);
+    const failing = [
+      fakeFetch({ status: 201 }, networkError).fetchFn,
+      fakeFetch(
+        { status: 201 },
+        { status: 403, body: { error: { code: 'clean_key_required', message: `${key} ${id}` } } },
+      ).fetchFn,
+    ];
+
+    for (const fetchFn of failing) {
+      const error: unknown = await makeClean(id, key, BASE, fetchFn).catch(
+        (caught: unknown) => caught,
+      );
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).not.toContain(key);
+      expect((error as Error).message).not.toContain(id);
+      expect((error as Error).cause).toBeUndefined();
+    }
   },
 );
 
@@ -276,3 +325,70 @@ test(
     );
   },
 );
+
+test(
+  'createCleanSandbox reports the new id before it switches the sandbox to clean',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const { fetchFn, calls } = fakeFetch({ status: 201, body: { id: 'sb-new' } });
+    const seen: string[] = [];
+
+    await createCleanSandbox('k', BASE, fetchFn, (id) => {
+      seen.push(`${id} after ${calls.length} calls`);
+    });
+
+    expect(seen).toEqual(['sb-new after 1 calls']);
+  },
+);
+
+test(
+  'createCleanSandbox gives every request a timeout and says "timed out" without the id or key',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const timeout = new DOMException('The operation timed out.', 'TimeoutError');
+    const { fetchFn, calls } = fakeFetch({ status: 201, body: { id: 'sb-secret-id' } }, timeout);
+
+    const error: unknown = await createCleanSandbox('secret-key', BASE, fetchFn).catch(
+      (caught: unknown) => caught,
+    );
+
+    expect(calls.map((call) => call.signal instanceof AbortSignal)).toEqual([true, true]);
+    expect((error as Error).message).toBe('PATCH /torra/api/sandbox failed: timed out');
+  },
+);
+
+function releaseReply(status: number, text: string) {
+  return (() => Promise.resolve(new Response(text, { status }))) as unknown as typeof fetch;
+}
+
+test(
+  'release counts only a 401 with the code sandbox_expired as released',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const expired = releaseReply(401, JSON.stringify({ error: { code: 'sandbox_expired' } }));
+
+    await expect(releaseSandbox('sb-1', BASE, expired)).resolves.toBeUndefined();
+  },
+);
+
+for (const [name, status, text] of [
+  ['a 401 with another code', 401, JSON.stringify({ error: { code: 'sandbox_required' } })],
+  ['a 401 with a body that is not JSON', 401, '<html>sb-secret-id</html>'],
+  ['a 404', 404, JSON.stringify({ error: { code: 'sandbox_expired' } })],
+] as const) {
+  test(
+    `release fails on ${name}, naming only the status`,
+    { tag: ['@regression', '@unit', '@p1', '@automated'] },
+    async () => {
+      const error: unknown = await releaseSandbox(
+        'sb-secret-id',
+        BASE,
+        releaseReply(status, text),
+      ).catch((caught: unknown) => caught);
+
+      expect((error as Error).message).toBe(
+        `Switching a sandbox back to standard mode failed: HTTP ${status}`,
+      );
+    },
+  );
+}

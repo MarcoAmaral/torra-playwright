@@ -1,3 +1,5 @@
 src/api/schema.d.ts
 package-lock.json
 openapi/openapi.json
+docs/traceability.md
+postman/torra.postman_collection.json

@@ -1,10 +1,11 @@
-import { BASE_URL, torraUrl } from '../env.js';
+import { BASE_URL, torraUrl } from '../env.ts';
 import type { components } from './schema.js';
 
 export type SandboxDto = components['schemas']['SandboxDto'];
 
 export const POOL_ENV = 'TORRA_POOL';
 
+const REQUEST_TIMEOUT_MS = 10_000;
 const SANDBOX_PATH = '/torra/api/sandbox';
 
 // These calls carry the clean key, so they use Node's fetch: Playwright's request API
@@ -15,11 +16,16 @@ async function send(
   url: string,
   init: RequestInit,
 ): Promise<Response> {
-  try {
-    return await fetchFn(url, { ...init, method });
-  } catch {
-    throw new Error(`${method} ${SANDBOX_PATH} failed: network error`);
-  }
+  // Only a reason string leaves this function: the error itself could name the host or headers.
+  const result = await fetchFn(url, {
+    ...init,
+    method,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  }).catch((error: unknown) =>
+    error instanceof Error && error.name === 'TimeoutError' ? 'timed out' : 'network error',
+  );
+  if (typeof result === 'string') throw new Error(`${method} ${SANDBOX_PATH} failed: ${result}`);
+  return result;
 }
 
 async function failure(action: string, response: Response): Promise<Error> {
@@ -30,10 +36,29 @@ async function failure(action: string, response: Response): Promise<Error> {
   );
 }
 
+export async function makeClean(
+  id: string,
+  key: string,
+  baseUrl: string = BASE_URL,
+  fetchFn: typeof fetch = fetch,
+): Promise<SandboxDto> {
+  const cleaned = await send(fetchFn, 'PATCH', torraUrl(SANDBOX_PATH, baseUrl), {
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Torra-Sandbox': id,
+      'X-Torra-Clean-Key': key,
+    },
+    body: JSON.stringify({ mode: 'clean', release: 'v1.0' }),
+  });
+  if (!cleaned.ok) throw await failure('Switching the sandbox to clean mode', cleaned);
+  return (await cleaned.json()) as SandboxDto;
+}
+
 export async function createCleanSandbox(
   key: string,
   baseUrl: string = BASE_URL,
   fetchFn: typeof fetch = fetch,
+  onCreated?: (id: string) => void,
 ): Promise<SandboxDto> {
   const url = torraUrl(SANDBOX_PATH, baseUrl);
 
@@ -45,17 +70,9 @@ export async function createCleanSandbox(
   }
   if (!created.ok) throw await failure('Creating a sandbox', created);
   const { id } = (await created.json()) as SandboxDto;
+  onCreated?.(id);
 
-  const cleaned = await send(fetchFn, 'PATCH', url, {
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Torra-Sandbox': id,
-      'X-Torra-Clean-Key': key,
-    },
-    body: JSON.stringify({ mode: 'clean', release: 'v1.0' }),
-  });
-  if (!cleaned.ok) throw await failure('Switching the sandbox to clean mode', cleaned);
-  return (await cleaned.json()) as SandboxDto;
+  return makeClean(id, key, baseUrl, fetchFn);
 }
 
 // Torra only asks for the clean key when a PATCH sets mode to clean, so a clean sandbox's id is
@@ -70,9 +87,18 @@ async function release(
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', 'X-Torra-Sandbox': id },
       body: JSON.stringify({ mode: 'standard' }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    return response.ok ? undefined : `HTTP ${response.status}`;
+    if (response.ok) return undefined;
+    // The only "gone" answer is 401 with the error code sandbox_expired: that sandbox can no longer
+    // be used. Any other failure (a 404 from routing, a 401 sandbox_required, a challenge page)
+    // leaves it possibly clean. The text carries the status only, never the body.
+    if (response.status === 401) {
+      const body = (await response.json().catch(() => undefined)) as
+        { error?: { code?: string } } | undefined;
+      if (body?.error?.code === 'sandbox_expired') return undefined;
+    }
+    return `HTTP ${response.status}`;
   } catch {
     return 'network error';
   }
