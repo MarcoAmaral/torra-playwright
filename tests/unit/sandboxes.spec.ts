@@ -356,3 +356,15 @@ test(
     expect((error as Error).message).toBe('PATCH /torra/api/sandbox failed: timed out');
   },
 );
+
+for (const status of [401, 404]) {
+  test(
+    `releaseSandbox counts an unknown or expired sandbox (${status}) as released`,
+    { tag: ['@regression', '@unit', '@p1', '@automated'] },
+    async () => {
+      const { fetchFn } = fakeFetch({ status: 201 }, { status, body: { error: { code: 'x' } } });
+
+      await expect(releaseSandbox('sb-1', BASE, fetchFn)).resolves.toBeUndefined();
+    },
+  );
+}

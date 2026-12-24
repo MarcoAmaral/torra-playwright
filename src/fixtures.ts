@@ -1,7 +1,7 @@
 import { expect, test as base, type APIRequestContext } from '@playwright/test';
 import { POOL_ENV, pickSandbox, type SandboxDto } from './api/sandboxes.js';
 import { BASE_URL, requireCleanKey } from './env.js';
-import { addPending, createPendingSandbox, releaseAndMark } from './release-marker.js';
+import { createPendingSandbox, releaseAndMark, trackCreated } from './release-marker.js';
 import {
   challengeProblem,
   checkNoRetry,
@@ -78,7 +78,7 @@ export const test = base.extend<Fixtures>({
   trackSandbox: async ({}, use) => {
     const ids: string[] = [];
     await use((id) => {
-      addPending(id);
+      trackCreated(id);
       ids.push(id);
     });
     if (ids.length > 0) await releaseAndMark(ids);

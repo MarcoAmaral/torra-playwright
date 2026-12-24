@@ -3,11 +3,13 @@ import {
   MARKER_FILE,
   PENDING_FILE,
   POOL_FILE,
-  addPending,
-  clearPending,
   markReleaseFailed,
   releaseOrMark,
-  reportsWithheld,
+  CREATED_FILE,
+  createTracked,
+  releaseAndMark,
+  sweepCreated,
+  trackCreated,
   retryRelease,
 } from '../../src/release-marker.js';
 
@@ -78,44 +80,119 @@ function memoryFiles(initial: Record<string, string> = {}) {
 }
 
 test(
-  'a pending id withholds the reports until its release is confirmed',
+  'releaseAndMark clears pending only after a confirmed release',
   { tag: ['@regression', '@unit', '@p1', '@automated'] },
-  () => {
+  async () => {
     const { files } = memoryFiles();
+    trackCreated('a', files);
+    trackCreated('b', files);
 
-    expect(reportsWithheld(files)).toBe(false);
-    addPending('a', files);
-    addPending('b', files);
-    expect(reportsWithheld(files)).toBe(true);
+    await releaseAndMark(['a'], () => Promise.resolve(), files);
 
-    clearPending(['a'], files);
     expect(files.read(PENDING_FILE)).toBe('b\n');
-    expect(reportsWithheld(files)).toBe(true);
-
-    clearPending(['b'], files);
-    expect(files.read(PENDING_FILE)).toBeUndefined();
-    expect(reportsWithheld(files)).toBe(false);
+    expect(files.read(MARKER_FILE)).toBeUndefined();
+    expect(files.read(CREATED_FILE)).toBe('a\nb\n');
   },
 );
 
 test(
-  'the release-failed marker withholds the reports too',
+  'releaseAndMark keeps pending and writes the marker when the release fails',
   { tag: ['@regression', '@unit', '@p1', '@automated'] },
-  () => {
-    const { files } = memoryFiles({ [MARKER_FILE]: 'a\n' });
+  async () => {
+    const { files } = memoryFiles();
+    trackCreated('a', files);
 
-    expect(reportsWithheld(files)).toBe(true);
+    await expect(
+      releaseAndMark(['a'], () => Promise.reject(new Error('HTTP 500')), files),
+    ).rejects.toThrow('HTTP 500');
+
+    expect(files.read(PENDING_FILE)).toBe('a\n');
+    expect(files.read(MARKER_FILE)).toBe('a\n');
   },
 );
 
 test(
-  'retryRelease releases every id in the pool, pending and marker files once',
+  'sweepCreated releases every created id plus the extras, then removes the files',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const { files } = memoryFiles();
+    trackCreated('a', files);
+    trackCreated('b', files);
+    // A late test body made 'a' clean again after its own release was confirmed.
+    await releaseAndMark(['a'], () => Promise.resolve(), files);
+    const released: string[][] = [];
+
+    await sweepCreated(
+      ['b', 'pool'],
+      (ids) => {
+        released.push([...ids]);
+        return Promise.resolve();
+      },
+      files,
+    );
+
+    expect(released).toEqual([['a', 'b', 'pool']]);
+    expect(files.read(CREATED_FILE)).toBeUndefined();
+    expect(files.read(PENDING_FILE)).toBeUndefined();
+    expect(files.read(MARKER_FILE)).toBeUndefined();
+  },
+);
+
+test(
+  'sweepCreated keeps the files and writes the marker when the release fails',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const { files } = memoryFiles();
+    trackCreated('a', files);
+
+    await expect(
+      sweepCreated([], () => Promise.reject(new Error('HTTP 500')), files),
+    ).rejects.toThrow('HTTP 500');
+
+    expect(files.read(CREATED_FILE)).toBe('a\n');
+    expect(files.read(PENDING_FILE)).toBe('a\n');
+    expect(files.read(MARKER_FILE)).toBe('a\n');
+  },
+);
+
+test(
+  'createTracked records the id before it can become clean and releases it when the create fails',
+  { tag: ['@regression', '@unit', '@p1', '@automated'] },
+  async () => {
+    const { files } = memoryFiles();
+    const released: string[][] = [];
+
+    await expect(
+      createTracked(
+        (onCreated) => {
+          onCreated('a');
+          expect(files.read(PENDING_FILE)).toBe('a\n');
+          return Promise.reject(new Error('Switching the sandbox to clean mode failed'));
+        },
+        (ids) => {
+          released.push([...ids]);
+          return Promise.resolve();
+        },
+        files,
+        POOL_FILE,
+      ),
+    ).rejects.toThrow('to clean mode failed');
+
+    expect(released).toEqual([['a']]);
+    expect(files.read(CREATED_FILE)).toBe('a\n');
+    expect(files.read(POOL_FILE)).toBe('a\n');
+  },
+);
+
+test(
+  'retryRelease releases every id in the pool, pending, marker and created files once',
   { tag: ['@regression', '@unit', '@p1', '@automated'] },
   async () => {
     const { files } = memoryFiles({
       [POOL_FILE]: 'a\nb\n',
       [PENDING_FILE]: 'b\nc\n',
       [MARKER_FILE]: 'd\n',
+      [CREATED_FILE]: 'e\na\n',
     });
     const released: string[] = [];
 
@@ -124,7 +201,7 @@ test(
       return id === 'c' ? Promise.reject(new Error('HTTP 500')) : Promise.resolve();
     });
 
-    expect(released.sort()).toEqual(['a', 'b', 'c', 'd']);
-    expect(result).toEqual({ total: 4, failed: 1 });
+    expect(released.sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(result).toEqual({ total: 5, failed: 1 });
   },
 );

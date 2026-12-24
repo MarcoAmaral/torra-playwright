@@ -1,6 +1,6 @@
 import { POOL_ENV } from './api/sandboxes.js';
 import { requireCleanKey } from './env.js';
-import { POOL_FILE, createPendingSandbox, releaseAndMark } from './release-marker.js';
+import { POOL_FILE, createPendingSandbox, sweepCreated } from './release-marker.js';
 
 const POOL_SIZE = 3;
 
@@ -13,9 +13,9 @@ export default async function globalSetup(): Promise<(() => Promise<void>) | und
   try {
     for (let i = 0; i < POOL_SIZE; i++) ids.push((await createPendingSandbox(key, POOL_FILE)).id);
   } catch (error) {
-    await releaseAndMark(ids).catch(() => undefined);
+    await sweepCreated(ids).catch(() => undefined);
     throw error;
   }
   process.env[POOL_ENV] = ids.join(',');
-  return () => releaseAndMark(ids);
+  return () => sweepCreated(ids);
 }

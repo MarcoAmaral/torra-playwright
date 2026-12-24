@@ -89,7 +89,9 @@ async function release(
       body: JSON.stringify({ mode: 'standard' }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    return response.ok ? undefined : `HTTP ${response.status}`;
+    // An unknown or expired sandbox (401, 404) can no longer be used, so it counts as released.
+    const gone = response.status === 401 || response.status === 404;
+    return response.ok || gone ? undefined : `HTTP ${response.status}`;
   } catch {
     return 'network error';
   }
