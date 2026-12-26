@@ -44,7 +44,7 @@ collection's first script gives every request the sandbox in `sandboxId` (it cre
 - **Steps:** 1. GET /torra/api/sandbox to read the mode. 2. PATCH /torra/api/sandbox with {"release":"v1.0"} and no clean key.
 - **Expected:** Step 1 returns clean mode. Step 2: status 200, release v1.0, standard mode.
 
-### TC-TORRA-264 Products list has seven coffees in the collection
+### TC-TORRA-264 Products list has 24 coffees in the collection
 
 - **Basis:** V10-POSTMAN-01
 - **Technique:** Equivalence partitioning
@@ -52,7 +52,7 @@ collection's first script gives every request the sandbox in `sandboxId` (it cre
 - **Spec:** postman/torra.postman_collection.json
 - **Preconditions:** A clean v1.0 sandbox in sandboxId.
 - **Steps:** 1. GET /torra/api/products with no filter.
-- **Expected:** Status 200 and 7 products.
+- **Expected:** Status 200 and 24 products.
 
 ### TC-TORRA-265 Product get returns Sul de Minas with its prices in the collection
 

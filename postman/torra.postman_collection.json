@@ -168,9 +168,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('TC-TORRA-264 products list has 7 products', () => {",
+                  "pm.test('TC-TORRA-264 products list has 24 products', () => {",
                   "  pm.response.to.have.status(200);",
-                  "  pm.expect(pm.response.json().products).to.have.length(7);",
+                  "  pm.expect(pm.response.json().products).to.have.length(24);",
                   "});"
                 ]
               }

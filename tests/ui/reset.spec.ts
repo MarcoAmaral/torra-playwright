@@ -1,3 +1,4 @@
+import { coffees } from '../../src/catalogue.js';
 import { ShellPage } from '../../src/pages/ShellPage.js';
 import { ShopPage } from '../../src/pages/ShopPage.js';
 import { expect, test } from '../../src/fixtures.js';
@@ -58,6 +59,6 @@ test(
 
     await shop.goto('/shop');
 
-    await expect(shop.cards).toHaveCount(7);
+    await expect(shop.cards).toHaveCount(coffees.length);
   },
 );

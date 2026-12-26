@@ -9,7 +9,7 @@ A case's expected result comes from the test basis, not from what the shop happe
 ## Format
 
 ```markdown
-### TC-TORRA-030 The shop lists seven coffees
+### TC-TORRA-030 The shop lists 24 coffees
 
 - **Basis:** V10-SHOP-01
 - **Technique:** Equivalence partitioning
@@ -17,7 +17,7 @@ A case's expected result comes from the test basis, not from what the shop happe
 - **Spec:** tests/ui/shop.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open the shop.
-- **Expected:** The Shop heading and 7 coffee cards, among them Sul de Minas and Mogiana Dark.
+- **Expected:** The Shop heading and 24 coffee cards, among them Sul de Minas and Mogiana Dark.
 ```
 
 - **Basis:** one or more basis ids, separated by commas.

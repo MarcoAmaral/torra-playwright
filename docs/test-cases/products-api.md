@@ -1,6 +1,6 @@
 # Products API cases
 
-### TC-TORRA-140 The catalogue lists seven coffees
+### TC-TORRA-140 The catalogue lists 24 coffees
 
 - **Basis:** V10-PRODUCTS-01
 - **Technique:** Equivalence partitioning
@@ -8,7 +8,7 @@
 - **Spec:** tests/api/products.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. GET /torra/api/products.
-- **Expected:** Status 200, a body matching ProductListDto, and the seven ids cerrado-mineiro, sul-de-minas, mogiana-dark, espresso-blend, swiss-water-decaf, sao-paulo-catuai and acai-blend.
+- **Expected:** Status 200, a body matching ProductListDto, and the 24 ids of the catalogue table in the basis.
 
 ### TC-TORRA-141 Each roast filter returns its coffees
 
@@ -18,7 +18,7 @@
 - **Spec:** tests/api/products.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. GET /torra/api/products?roast=<value> for light, medium, medium-dark and dark, one at a time.
-- **Expected:** Status 200, ProductListDto, and only coffees of that roast: light has sul-de-minas; medium has cerrado-mineiro, swiss-water-decaf and sao-paulo-catuai; medium-dark has espresso-blend and acai-blend; dark has mogiana-dark.
+- **Expected:** Status 200, ProductListDto, and exactly the coffees of that roast (catalogue table in the basis): light 4, medium 10, medium-dark 6, dark 4.
 
 ### TC-TORRA-142 Each origin filter returns its coffees
 
@@ -28,7 +28,7 @@
 - **Spec:** tests/api/products.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. GET /torra/api/products?origin=<value> for Minas Gerais, São Paulo and Blend, one at a time.
-- **Expected:** Status 200, ProductListDto, and only coffees of that origin: Minas Gerais has cerrado-mineiro, sul-de-minas and swiss-water-decaf; São Paulo has mogiana-dark and sao-paulo-catuai; Blend has espresso-blend and acai-blend.
+- **Expected:** Status 200, ProductListDto, and exactly the coffees of that origin (catalogue table in the basis): Minas Gerais 12, São Paulo 6, Blend 6.
 
 ### TC-TORRA-143 Each brew-method filter returns its coffees
 
@@ -77,5 +77,5 @@
 - **Tags:** @regression @api @p2 @automated @products
 - **Spec:** tests/api/products.spec.ts
 - **Preconditions:** None.
-- **Steps:** 1. GET /torra/img/prod-<id>.svg for each of the seven coffees.
+- **Steps:** 1. GET /torra/img/prod-<id>.svg for each of the 24 coffees.
 - **Expected:** Status 200 and the content type image/svg+xml.

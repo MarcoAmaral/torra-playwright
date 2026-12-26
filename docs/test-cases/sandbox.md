@@ -38,7 +38,7 @@
 - **Spec:** tests/api/sandbox-lifecycle.spec.ts
 - **Preconditions:** None. The test creates one sandbox without the clean key and leaves it in standard mode.
 - **Steps:** 1. POST /torra/api/sandbox with no sandbox header. 2. PATCH {"mode":"clean"} without the clean key. 3. Switch the sandbox to clean mode with the clean key. 4. PATCH {"release":"v1.0"} without the clean key. 5. Switch the sandbox to clean mode with the clean key again. 6. PATCH {"mode":"standard"}. 7. POST /torra/api/sandbox/reset. 8. GET /torra/api/products.
-- **Expected:** 1. Status 201, standard mode, release v1.0. 2. Status 403, error code clean_key_required. 3. Clean mode. 4. Status 200, back in standard mode on v1.0. 5. Clean mode. 6. Status 200, standard. 7. Status 200 and a SandboxDto. 8. The catalogue lists the seven coffees.
+- **Expected:** 1. Status 201, standard mode, release v1.0. 2. Status 403, error code clean_key_required. 3. Clean mode. 4. Status 200, back in standard mode on v1.0. 5. Clean mode. 6. Status 200, standard. 7. Status 200 and a SandboxDto. 8. The catalogue lists the 24 coffees.
 
 ### TC-TORRA-125 The header wins over the cookie
 

@@ -1,4 +1,5 @@
 import type { Locator } from '@playwright/test';
+import { coffees, coffeesWhere } from '../../src/catalogue.js';
 import { ContactPage } from '../../src/pages/ContactPage.js';
 import { ShellPage } from '../../src/pages/ShellPage.js';
 import { ShopPage } from '../../src/pages/ShopPage.js';
@@ -90,7 +91,7 @@ test(
   async ({ page }) => {
     const shop = new ShopPage(page);
     await shop.goto('/shop');
-    await expect(shop.cards).toHaveCount(7);
+    await expect(shop.cards).toHaveCount(coffees.length);
 
     await tabThrough(shop, [
       ...headerOrder(shop),
@@ -103,6 +104,6 @@ test(
     await shop.pressKey('Enter');
 
     await expect(shop.option('Roast', 'Dark')).toHaveAttribute('aria-pressed', 'true');
-    await expect(shop.cards).toHaveCount(1);
+    await expect(shop.cards).toHaveCount(coffeesWhere((coffee) => coffee.roast === 'dark').length);
   },
 );

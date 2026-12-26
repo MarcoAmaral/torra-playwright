@@ -19,7 +19,7 @@ These run only in the Playwright container in CI (TORRA_VISUAL=1); anywhere else
 - **Tags:** @regression @e2e @p2 @automated @visual
 - **Spec:** tests/visual/pages.spec.ts
 - **Preconditions:** A clean v1.0 sandbox. A 1440x900 viewport in the Playwright container.
-- **Steps:** 1. Open the shop and wait for seven coffee cards. 2. Compare the viewport with the approved screenshot.
+- **Steps:** 1. Open the shop and wait for the 24 coffee cards. 2. Compare the viewport with the approved screenshot.
 - **Expected:** The viewport matches shop.png within 0.2% of pixels.
 
 ### TC-TORRA-242 A coffee page looks as approved

@@ -9,7 +9,7 @@ type ProductListDto = components['schemas']['ProductListDto'];
 const ids = (list: ProductListDto) => list.products.map((product) => product.id).sort();
 
 test(
-  'TC-TORRA-140 the catalogue lists seven coffees',
+  'TC-TORRA-140 the catalogue lists 24 coffees',
   { tag: ['@smoke', '@api', '@p0', '@automated', '@products'] },
   async ({ api }) => {
     const response = await api.get('/torra/api/products');
