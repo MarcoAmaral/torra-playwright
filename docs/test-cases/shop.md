@@ -108,4 +108,4 @@
 - **Spec:** tests/ui/desktop-only/stale-sandbox.spec.ts
 - **Preconditions:** A browser with no sandbox header and a torra_sandbox cookie holding a random UUID.
 - **Steps:** 1. Open the shop.
-- **Expected:** The shop lists seven coffees and the page sent exactly one POST /torra/api/sandbox.
+- **Expected:** The shop shows coffee cards and the page sent exactly one POST /torra/api/sandbox.
