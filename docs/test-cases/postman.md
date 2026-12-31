@@ -74,7 +74,7 @@ collection's first script gives every request the sandbox in `sandboxId` (it cre
 - **Steps:** 1. POST /torra/api/contact with {"name":"Ana Souza","email":"ana@example.com","subject":"Wholesale","message":"Do you sell 5 kg bags?"}.
 - **Expected:** Status 201 and a body with an id and a createdAt.
 
-### TC-TORRA-267 Sandbox create returns a standard v1.0 sandbox in the collection
+### TC-TORRA-267 Sandbox create returns a standard sandbox on the latest release in the collection
 
 - **Basis:** V10-POSTMAN-01
 - **Technique:** Equivalence partitioning
@@ -82,7 +82,7 @@ collection's first script gives every request the sandbox in `sandboxId` (it cre
 - **Spec:** postman/torra.postman_collection.json
 - **Preconditions:** A clean v1.0 sandbox in sandboxId.
 - **Steps:** 1. POST /torra/api/sandbox with no X-Torra-Sandbox header. The collection leaves the header off this request, so it makes its own sandbox and does not replace the one in use.
-- **Expected:** Status 201, mode standard and release v1.0. Nothing is stored: later requests keep using the sandbox in sandboxId.
+- **Expected:** Status 201, mode standard, on the release GET /torra/api/releases names as latest. Nothing is stored: later requests keep using the sandbox in sandboxId.
 
 ### TC-TORRA-268 Sandbox reset returns release v1.0 in the collection
 
