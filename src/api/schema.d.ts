@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/torra/api/products/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductsController_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/torra/api/products/{id}": {
         parameters: {
             query?: never;
@@ -92,6 +108,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["ProductsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/torra/api/deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DealController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -146,6 +178,8 @@ export interface components {
             /** @enum {string} */
             mode?: "standard" | "clean" | "hunt";
         };
+        /** @enum {string} */
+        Sort: "featured" | "price-asc" | "price-desc" | "name";
         PricesDto: {
             /**
              * @description Price of a 250 g pouch, in US cents.
@@ -172,6 +206,8 @@ export interface components {
             variety: string;
             process: string;
             /** @enum {string} */
+            processType: "natural" | "pulped-natural" | "washed" | "honey" | "decaf";
+            /** @enum {string} */
             roast: "light" | "medium" | "medium-dark" | "dark";
             /** @description Tasting notes. */
             notes: string[];
@@ -182,13 +218,63 @@ export interface components {
             harvest: number;
             description: string;
             prices: components["schemas"]["PricesDto"];
+            /** @description Both sizes 20% off while this coffee is the deal of the day; null otherwise. */
+            dealPrices: {
+                /**
+                 * @description Price of a 250 g pouch, in US cents.
+                 * @example 1590
+                 */
+                "250g": number;
+                /**
+                 * @description Price of a 1 kg bag, in US cents.
+                 * @example 5650
+                 */
+                "1kg": number;
+            } | null;
             /** @description Pouches in stock. */
             stock: number;
             /** @description Image file name, served by the shop at /torra/img/{image}. */
             image: string;
         };
         ProductListDto: {
+            /** @description The coffees on this page. */
             products: components["schemas"]["ProductDto"][];
+            /**
+             * @description Coffees that match, across every page.
+             * @example 24
+             */
+            total: number;
+            /** @example 1 */
+            page: number;
+            /**
+             * @description Coffees per page.
+             * @example 12
+             */
+            limit: number;
+        };
+        SuggestionDto: {
+            /** @example cerrado-honey */
+            id: string;
+            /** @example Cerrado Honey */
+            name: string;
+        };
+        SuggestionsDto: {
+            suggestions: components["schemas"]["SuggestionDto"][];
+        };
+        DealDto: {
+            /** @description The coffee on deal, with its deal prices. */
+            product: components["schemas"]["ProductDto"];
+            /**
+             * @description Percentage off both sizes.
+             * @example 20
+             */
+            percentOff: number;
+            /**
+             * Format: date-time
+             * @description When the deal ends: the next midnight in São Paulo.
+             * @example 2026-12-24T03:00:00.000Z
+             */
+            endsAt: string;
         };
         ContactDto: {
             /** @example Ana Souza */
@@ -338,9 +424,19 @@ export interface operations {
     ProductsController_list: {
         parameters: {
             query?: {
-                roast?: "light" | "medium" | "medium-dark" | "dark";
-                origin?: "Minas Gerais" | "São Paulo" | "Blend";
-                brewMethod?: "espresso" | "filter" | "french-press" | "moka" | "cold-brew";
+                /** @description Searches the name, region, farm, variety and tasting notes. Trimmed. */
+                q?: string;
+                roast?: ("light" | "medium" | "medium-dark" | "dark")[];
+                origin?: ("Minas Gerais" | "São Paulo" | "Blend")[];
+                brewMethod?: ("espresso" | "filter" | "french-press" | "moka" | "cold-brew")[];
+                process?: ("natural" | "pulped-natural" | "washed" | "honey" | "decaf")[];
+                /** @description Lowest price. Price of the 250 g pouch as shown, in US cents. */
+                minPrice?: number;
+                /** @description Highest price. Price of the 250 g pouch as shown, in US cents. */
+                maxPrice?: number;
+                sort?: components["schemas"]["Sort"];
+                page?: number;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -355,6 +451,42 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProductListDto"];
                 };
+            };
+        };
+    };
+    ProductsController_suggestions: {
+        parameters: {
+            query: {
+                /** @description Text to look for in coffee names. Trimmed. */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionsDto"];
+                };
+            };
+            /** @description q is missing, blank or over 100 characters. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Search suggestions arrives in v1.1. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -378,6 +510,32 @@ export interface operations {
                 };
             };
             /** @description No coffee with that id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DealController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealDto"];
+                };
+            };
+            /** @description Deal of the day arrives in v1.1. */
             404: {
                 headers: {
                     [name: string]: unknown;
