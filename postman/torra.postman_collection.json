@@ -112,6 +112,62 @@
         "type": "text/plain"
       },
       "event": [],
+      "name": "deal",
+      "item": [
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-269 deal get is not in release v1.0', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  const { error } = pm.response.json();",
+                  "  pm.expect(error.code).to.equal('not_in_release');",
+                  "  pm.expect(error.message).to.equal('Deal of the day arrives in v1.1.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Deal Controller get",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "description": {},
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "name": "Deal Controller get",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "deal"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "description": {
+        "content": "",
+        "type": "text/plain"
+      },
+      "event": [],
       "item": [
         {
           "event": [
@@ -215,6 +271,60 @@
                   "disabled": true,
                   "key": "brewMethod",
                   "value": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-TORRA-270 product suggestions are not in release v1.0', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  const { error } = pm.response.json();",
+                  "  pm.expect(error.code).to.equal('not_in_release');",
+                  "  pm.expect(error.message).to.equal('Search suggestions arrives in v1.1.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "name": "Products Controller suggestions",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": null,
+            "description": {},
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "name": "Products Controller suggestions",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "torra",
+                "api",
+                "products",
+                "suggestions"
+              ],
+              "query": [
+                {
+                  "description": "(Required) Text to look for in coffee names. Trimmed.",
+                  "disabled": false,
+                  "key": "q",
+                  "value": "sul"
                 }
               ],
               "variable": []

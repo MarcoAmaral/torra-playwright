@@ -103,3 +103,5 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-POSTMAN-01 | TC-TORRA-266 | Contact send returns a receipt in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
 | V10-POSTMAN-01 | TC-TORRA-267 | Sandbox create returns a standard v1.0 sandbox in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
 | V10-POSTMAN-01 | TC-TORRA-268 | Sandbox reset returns release v1.0 in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-269 | Deal get is not in release v1.0 in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-270 | Product suggestions are not in release v1.0 in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |

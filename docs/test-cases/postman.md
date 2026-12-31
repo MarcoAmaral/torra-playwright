@@ -93,3 +93,23 @@ collection's first script gives every request the sandbox in `sandboxId` (it cre
 - **Preconditions:** A clean v1.0 sandbox in sandboxId.
 - **Steps:** 1. POST /torra/api/sandbox/reset with the sandbox.
 - **Expected:** Status 200 and release v1.0.
+
+### TC-TORRA-269 Deal get is not in release v1.0 in the collection
+
+- **Basis:** V10-POSTMAN-01
+- **Technique:** Equivalence partitioning
+- **Tags:** @regression @api @p2 @automated @postman
+- **Spec:** postman/torra.postman_collection.json
+- **Preconditions:** A clean v1.0 sandbox in sandboxId.
+- **Steps:** 1. GET /torra/api/deal with the sandbox.
+- **Expected:** Status 404, the code not_in_release and the message "Deal of the day arrives in v1.1."
+
+### TC-TORRA-270 Product suggestions are not in release v1.0 in the collection
+
+- **Basis:** V10-POSTMAN-01
+- **Technique:** Equivalence partitioning
+- **Tags:** @regression @api @p2 @automated @postman
+- **Spec:** postman/torra.postman_collection.json
+- **Preconditions:** A clean v1.0 sandbox in sandboxId.
+- **Steps:** 1. GET /torra/api/products/suggestions?q=sul with the sandbox.
+- **Expected:** Status 404, the code not_in_release and the message "Search suggestions arrives in v1.1."
