@@ -1,10 +1,12 @@
-import { coffeesWhere } from '../../src/catalogue.js';
+import { coffees, coffeesWhere } from '../../src/catalogue.js';
 import { CoffeePage } from '../../src/pages/CoffeePage.js';
 import { ShopPage } from '../../src/pages/ShopPage.js';
 import { expect, test } from '../../src/fixtures.js';
 
+const darkRoasts = coffeesWhere((coffee) => coffee.roast === 'dark');
+
 test(
-  'TC-TORRA-030 the shop lists seven coffees',
+  'TC-TORRA-030 the shop lists 24 coffees',
   { tag: ['@smoke', '@e2e', '@p0', '@automated', '@shop'] },
   async ({ page }) => {
     const shop = new ShopPage(page);
@@ -12,7 +14,7 @@ test(
     await shop.goto('/shop');
 
     await expect(shop.heading).toBeVisible();
-    await expect(shop.cards).toHaveCount(7);
+    await expect(shop.cards).toHaveCount(coffees.length);
     await expect(shop.card('Sul de Minas')).toBeVisible();
     await expect(shop.card('Mogiana Dark')).toBeVisible();
   },
@@ -43,7 +45,7 @@ for (const [value, label] of Object.entries(roastLabels)) {
       const expected = coffeesWhere((coffee) => coffee.roast === value);
 
       await shop.goto('/shop');
-      await expect(shop.cards).toHaveCount(7);
+      await expect(shop.cards).toHaveCount(coffees.length);
       await shop.choose('Roast', label);
 
       await expect(shop.cards).toHaveCount(expected.length);
@@ -63,7 +65,7 @@ for (const origin of ['Minas Gerais', 'São Paulo', 'Blend'] as const) {
       const expected = coffeesWhere((coffee) => coffee.origin === origin);
 
       await shop.goto('/shop');
-      await expect(shop.cards).toHaveCount(7);
+      await expect(shop.cards).toHaveCount(coffees.length);
       await shop.choose('Origin', origin);
 
       await expect(shop.cards).toHaveCount(expected.length);
@@ -83,7 +85,7 @@ for (const [value, label] of Object.entries(brewLabels)) {
       const expected = coffeesWhere((coffee) => coffee.brewMethods.includes(value));
 
       await shop.goto('/shop');
-      await expect(shop.cards).toHaveCount(7);
+      await expect(shop.cards).toHaveCount(coffees.length);
       await shop.choose('Brew method', label);
 
       await expect(shop.cards).toHaveCount(expected.length);
@@ -102,7 +104,7 @@ test(
 
     await shop.goto('/shop?roast=dark');
 
-    await expect(shop.cards).toHaveCount(1);
+    await expect(shop.cards).toHaveCount(darkRoasts.length);
     await expect(shop.card('Mogiana Dark')).toBeVisible();
     await expect(shop.option('Roast', 'Dark')).toHaveAttribute('aria-pressed', 'true');
   },
@@ -128,10 +130,10 @@ test(
     const shop = new ShopPage(page);
 
     await shop.goto('/shop?roast=dark');
-    await expect(shop.cards).toHaveCount(1);
+    await expect(shop.cards).toHaveCount(darkRoasts.length);
     await shop.choose('Roast', 'All');
 
-    await expect(shop.cards).toHaveCount(7);
+    await expect(shop.cards).toHaveCount(coffees.length);
     await expect(page).toHaveURL((url) => !url.searchParams.has('roast'));
   },
 );

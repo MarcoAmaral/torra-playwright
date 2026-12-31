@@ -1,3 +1,4 @@
+import { coffees } from '../../src/catalogue.js';
 import { ApiDocsPage } from '../../src/pages/ApiDocsPage.js';
 import { CoffeePage } from '../../src/pages/CoffeePage.js';
 import { ContactPage } from '../../src/pages/ContactPage.js';
@@ -31,7 +32,7 @@ test(
   async ({ page }) => {
     const shop = new ShopPage(page);
     await shop.goto('/shop');
-    await expect(shop.cards).toHaveCount(7);
+    await expect(shop.cards).toHaveCount(coffees.length);
 
     await expect(page).toHaveScreenshot('shop.png');
   },

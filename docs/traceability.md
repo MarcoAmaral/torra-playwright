@@ -16,7 +16,7 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-HOME-02 | TC-TORRA-021 | The home page features four coffees | Equivalence partitioning | @regression @e2e @p2 @automated @home | tests/ui/home.spec.ts |
 | V10-HOME-03 | TC-TORRA-022 | With reduced motion the hero shows the pouch image | Error guessing | @regression @e2e @p2 @automated @home | tests/ui/home.spec.ts |
 | V10-HOME-01 | TC-TORRA-023 | The home page has the shop title | Equivalence partitioning | @regression @e2e @p3 @automated @home | tests/ui/home.spec.ts |
-| V10-SHOP-01 | TC-TORRA-030 | The shop lists seven coffees | Equivalence partitioning | @smoke @e2e @p0 @automated @shop | tests/ui/shop.spec.ts |
+| V10-SHOP-01 | TC-TORRA-030 | The shop lists 24 coffees | Equivalence partitioning | @smoke @e2e @p0 @automated @shop | tests/ui/shop.spec.ts |
 | V10-SHOP-02 | TC-TORRA-031 | Each roast filter shows its coffees | Equivalence partitioning | @regression @e2e @p1 @automated @shop | tests/ui/shop.spec.ts |
 | V10-SHOP-02 | TC-TORRA-032 | Each origin filter shows its coffees | Equivalence partitioning | @regression @e2e @p1 @automated @shop | tests/ui/shop.spec.ts |
 | V10-SHOP-02 | TC-TORRA-033 | Each brew-method filter shows its coffees | Equivalence partitioning | @regression @e2e @p1 @automated @shop | tests/ui/shop.spec.ts |
@@ -61,7 +61,7 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-SANDBOX-04 | TC-TORRA-125 | The header wins over the cookie | Decision table | @regression @api @p2 @automated @sandbox | tests/api/sandbox.spec.ts |
 | V10-SANDBOX-05 | TC-TORRA-126 | Unknown sandbox ids are refused | Equivalence partitioning | @regression @api @p2 @automated @sandbox | tests/api/sandbox.spec.ts |
 | V10-SANDBOX-05 | TC-TORRA-127 | The catalogue needs a sandbox | Equivalence partitioning | @regression @api @p2 @automated @sandbox | tests/api/sandbox.spec.ts |
-| V10-PRODUCTS-01 | TC-TORRA-140 | The catalogue lists seven coffees | Equivalence partitioning | @smoke @api @p0 @automated @products | tests/api/products.spec.ts |
+| V10-PRODUCTS-01 | TC-TORRA-140 | The catalogue lists 24 coffees | Equivalence partitioning | @smoke @api @p0 @automated @products | tests/api/products.spec.ts |
 | V10-PRODUCTS-02 | TC-TORRA-141 | Each roast filter returns its coffees | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
 | V10-PRODUCTS-02 | TC-TORRA-142 | Each origin filter returns its coffees | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
 | V10-PRODUCTS-02 | TC-TORRA-143 | Each brew-method filter returns its coffees | Equivalence partitioning | @regression @api @p1 @automated @products | tests/api/products.spec.ts |
@@ -98,8 +98,10 @@ Generated from docs/test-cases. Regenerate it with npm run trace:update.
 | V10-POSTMAN-01 | TC-TORRA-261 | Releases lists v1.0 as shipped in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
 | V10-POSTMAN-01 | TC-TORRA-262 | Sandbox get returns release v1.0 in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
 | V10-POSTMAN-01, V10-SANDBOX-07 | TC-TORRA-263 | Sandbox update without the clean key keeps release v1.0 and leaves clean mode in the collection | State transition | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
-| V10-POSTMAN-01 | TC-TORRA-264 | Products list has seven coffees in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-264 | Products list has 24 coffees in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
 | V10-POSTMAN-01 | TC-TORRA-265 | Product get returns Sul de Minas with its prices in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
 | V10-POSTMAN-01 | TC-TORRA-266 | Contact send returns a receipt in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
-| V10-POSTMAN-01 | TC-TORRA-267 | Sandbox create returns a standard v1.0 sandbox in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-267 | Sandbox create returns a standard sandbox on the latest release in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
 | V10-POSTMAN-01 | TC-TORRA-268 | Sandbox reset returns release v1.0 in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-269 | Deal get is not in release v1.0 in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |
+| V10-POSTMAN-01 | TC-TORRA-270 | Product suggestions are not in release v1.0 in the collection | Equivalence partitioning | @regression @api @p2 @automated @postman | postman/torra.postman_collection.json |

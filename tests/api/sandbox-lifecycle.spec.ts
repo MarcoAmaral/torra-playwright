@@ -8,6 +8,7 @@ import { expect, test } from '../../src/fixtures.js';
 
 type SandboxDto = components['schemas']['SandboxDto'];
 type ProductListDto = components['schemas']['ProductListDto'];
+type ReleasesDto = components['schemas']['ReleasesDto'];
 
 const SANDBOX = '/torra/api/sandbox';
 
@@ -36,13 +37,14 @@ test(
   async ({ newClient, trackSandbox }) => {
     const key = requireCleanKey();
     const anonymous = await newClient();
+    const { latest } = (await (await anonymous.get('/torra/api/releases')).json()) as ReleasesDto;
     const created = await anonymous.post(SANDBOX);
     expect(created.status()).toBe(201);
     const sandbox = (await created.json()) as SandboxDto;
     expectSchema(sandbox, 'SandboxDto');
     const id = sandbox.id;
     trackSandbox(id);
-    expect(modeAndRelease(sandbox)).toEqual({ mode: 'standard', release: 'v1.0' });
+    expect(modeAndRelease(sandbox)).toEqual({ mode: 'standard', release: latest });
 
     const own = await newClient({ 'X-Torra-Sandbox': id });
     const refused = await own.patch(SANDBOX, { data: { mode: 'clean' } });

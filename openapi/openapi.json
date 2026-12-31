@@ -140,17 +140,30 @@
         "operationId": "ProductsController_list",
         "parameters": [
           {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Searches the name, region, farm, variety and tasting notes. Trimmed.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
             "name": "roast",
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string",
-              "enum": [
-                "light",
-                "medium",
-                "medium-dark",
-                "dark"
-              ]
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "medium",
+                  "medium-dark",
+                  "dark"
+                ]
+              }
             }
           },
           {
@@ -158,12 +171,15 @@
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string",
-              "enum": [
-                "Minas Gerais",
-                "São Paulo",
-                "Blend"
-              ]
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Minas Gerais",
+                  "São Paulo",
+                  "Blend"
+                ]
+              }
             }
           },
           {
@@ -171,14 +187,89 @@
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string",
-              "enum": [
-                "espresso",
-                "filter",
-                "french-press",
-                "moka",
-                "cold-brew"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "espresso",
+                  "filter",
+                  "french-press",
+                  "moka",
+                  "cold-brew"
+                ]
+              }
+            }
+          },
+          {
+            "name": "process",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "natural",
+                  "pulped-natural",
+                  "washed",
+                  "honey",
+                  "decaf"
+                ]
+              }
+            }
+          },
+          {
+            "name": "minPrice",
+            "required": false,
+            "in": "query",
+            "description": "Lowest price. Price of the 250 g pouch as shown, in US cents.",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "required": false,
+            "in": "query",
+            "description": "Highest price. Price of the 250 g pouch as shown, in US cents.",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "featured",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Sort"
+                }
               ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 12,
+              "type": "integer"
             }
           }
         ],
@@ -192,6 +283,45 @@
                 }
               }
             }
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/torra/api/products/suggestions": {
+      "get": {
+        "operationId": "ProductsController_suggestions",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "Text to look for in coffee names. Trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "q is missing, blank or over 100 characters."
+          },
+          "404": {
+            "description": "Search suggestions arrives in v1.1."
           }
         },
         "tags": [
@@ -229,6 +359,30 @@
         },
         "tags": [
           "products"
+        ]
+      }
+    },
+    "/torra/api/deal": {
+      "get": {
+        "operationId": "DealController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Deal of the day arrives in v1.1."
+          }
+        },
+        "tags": [
+          "deal"
         ]
       }
     },
@@ -392,6 +546,15 @@
           }
         }
       },
+      "Sort": {
+        "type": "string",
+        "enum": [
+          "featured",
+          "price-asc",
+          "price-desc",
+          "name"
+        ]
+      },
       "PricesDto": {
         "type": "object",
         "properties": {
@@ -445,6 +608,16 @@
           "process": {
             "type": "string"
           },
+          "processType": {
+            "type": "string",
+            "enum": [
+              "natural",
+              "pulped-natural",
+              "washed",
+              "honey",
+              "decaf"
+            ]
+          },
           "roast": {
             "type": "string",
             "enum": [
@@ -488,6 +661,27 @@
           "prices": {
             "$ref": "#/components/schemas/PricesDto"
           },
+          "dealPrices": {
+            "type": "object",
+            "properties": {
+              "250g": {
+                "type": "number",
+                "description": "Price of a 250 g pouch, in US cents.",
+                "example": 1590
+              },
+              "1kg": {
+                "type": "number",
+                "description": "Price of a 1 kg bag, in US cents.",
+                "example": 5650
+              }
+            },
+            "required": [
+              "250g",
+              "1kg"
+            ],
+            "nullable": true,
+            "description": "Both sizes 20% off while this coffee is the deal of the day; null otherwise."
+          },
           "stock": {
             "type": "number",
             "description": "Pouches in stock."
@@ -505,6 +699,7 @@
           "farm",
           "variety",
           "process",
+          "processType",
           "roast",
           "notes",
           "brewMethods",
@@ -512,6 +707,7 @@
           "harvest",
           "description",
           "prices",
+          "dealPrices",
           "stock",
           "image"
         ]
@@ -520,14 +716,93 @@
         "type": "object",
         "properties": {
           "products": {
+            "description": "The coffees on this page.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProductDto"
             }
+          },
+          "total": {
+            "type": "number",
+            "description": "Coffees that match, across every page.",
+            "example": 24
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "description": "Coffees per page.",
+            "example": 12
           }
         },
         "required": [
-          "products"
+          "products",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
+      "SuggestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cerrado-honey"
+          },
+          "name": {
+            "type": "string",
+            "example": "Cerrado Honey"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "SuggestionsDto": {
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestionDto"
+            }
+          }
+        },
+        "required": [
+          "suggestions"
+        ]
+      },
+      "DealDto": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "description": "The coffee on deal, with its deal prices.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductDto"
+              }
+            ]
+          },
+          "percentOff": {
+            "type": "number",
+            "description": "Percentage off both sizes.",
+            "example": 20
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the deal ends: the next midnight in São Paulo.",
+            "example": "2026-12-24T03:00:00.000Z"
+          }
+        },
+        "required": [
+          "product",
+          "percentOff",
+          "endsAt"
         ]
       },
       "ContactDto": {

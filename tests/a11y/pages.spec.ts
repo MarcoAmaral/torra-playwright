@@ -1,3 +1,4 @@
+import { coffees } from '../../src/catalogue.js';
 import { axeViolations } from '../../src/a11y/axe.js';
 import { ApiDocsPage } from '../../src/pages/ApiDocsPage.js';
 import { CoffeePage } from '../../src/pages/CoffeePage.js';
@@ -26,7 +27,7 @@ test(
   async ({ page }) => {
     const shop = new ShopPage(page);
     await shop.goto('/shop');
-    await expect(shop.cards).toHaveCount(7);
+    await expect(shop.cards).toHaveCount(coffees.length);
 
     expect(await axeViolations(page)).toEqual([]);
   },

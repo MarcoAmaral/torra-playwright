@@ -1,6 +1,6 @@
 # Shop cases
 
-### TC-TORRA-030 The shop lists seven coffees
+### TC-TORRA-030 The shop lists 24 coffees
 
 - **Basis:** V10-SHOP-01
 - **Technique:** Equivalence partitioning
@@ -8,7 +8,7 @@
 - **Spec:** tests/ui/shop.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open the shop.
-- **Expected:** The Shop heading and 7 coffee cards, among them Sul de Minas and Mogiana Dark.
+- **Expected:** The Shop heading and 24 coffee cards, among them Sul de Minas and Mogiana Dark.
 
 ### TC-TORRA-031 Each roast filter shows its coffees
 
@@ -18,7 +18,7 @@
 - **Spec:** tests/ui/shop.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open the shop. 2. Choose a roast: Light, Medium, Medium-dark, Dark, one at a time.
-- **Expected:** Light shows Sul de Minas; Medium shows Cerrado Mineiro, Swiss Water Decaf and São Paulo Catuaí; Medium-dark shows Espresso Blend and Açaí Blend; Dark shows Mogiana Dark. The URL carries roast=<value> and the count text matches the cards.
+- **Expected:** Each roast shows exactly the coffees of that roast (catalogue table in the basis): Light 4, Medium 10, Medium-dark 6, Dark 4. The URL carries roast=<value> and the count text matches the cards.
 
 ### TC-TORRA-032 Each origin filter shows its coffees
 
@@ -28,7 +28,7 @@
 - **Spec:** tests/ui/shop.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open the shop. 2. Choose an origin: Minas Gerais, São Paulo, Blend, one at a time.
-- **Expected:** Minas Gerais shows Cerrado Mineiro, Sul de Minas and Swiss Water Decaf; São Paulo shows Mogiana Dark and São Paulo Catuaí; Blend shows Espresso Blend and Açaí Blend. The URL carries origin=<value> and the count text matches the cards.
+- **Expected:** Each origin shows exactly the coffees from it (catalogue table in the basis): Minas Gerais 12, São Paulo 6, Blend 6. The URL carries origin=<value> and the count text matches the cards.
 
 ### TC-TORRA-033 Each brew-method filter shows its coffees
 
@@ -48,7 +48,7 @@
 - **Spec:** tests/ui/shop.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open /torra/shop?roast=dark.
-- **Expected:** One card (Mogiana Dark) and the Roast control shows Dark selected.
+- **Expected:** The four dark-roast cards, Mogiana Dark among them, and the Roast control shows Dark selected.
 
 ### TC-TORRA-035 Filters with no match say so
 
@@ -68,7 +68,7 @@
 - **Spec:** tests/ui/shop.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open /torra/shop?roast=dark. 2. In Roast, choose All.
-- **Expected:** Seven cards show and the URL has no roast parameter.
+- **Expected:** 24 cards show and the URL has no roast parameter.
 
 ### TC-TORRA-037 Stock labels around the low-stock limit
 
@@ -108,4 +108,4 @@
 - **Spec:** tests/ui/desktop-only/stale-sandbox.spec.ts
 - **Preconditions:** A browser with no sandbox header and a torra_sandbox cookie holding a random UUID.
 - **Steps:** 1. Open the shop.
-- **Expected:** The shop lists seven coffees and the page sent exactly one POST /torra/api/sandbox.
+- **Expected:** The shop shows coffee cards and the page sent exactly one POST /torra/api/sandbox.

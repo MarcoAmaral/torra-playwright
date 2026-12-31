@@ -9,6 +9,7 @@ const sulDeMinas = {
   farm: 'Sítio Água Limpa',
   variety: 'Mundo Novo',
   process: 'Washed',
+  processType: 'washed',
   roast: 'light',
   notes: ['Orange', 'Honey', 'Black tea'],
   brewMethods: ['filter', 'cold-brew'],
@@ -16,6 +17,7 @@ const sulDeMinas = {
   harvest: 2026,
   description: 'A bright, sweet light roast.',
   prices: { '250g': 1590, '1kg': 5650 },
+  dealPrices: null,
   stock: 25,
   image: 'prod-sul-de-minas.svg',
 };

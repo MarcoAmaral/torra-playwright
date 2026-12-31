@@ -28,7 +28,7 @@
 - **Spec:** tests/ui/coffee.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Read the coffee's prices from GET /torra/api/products/<id>. 2. Open its page and choose 1 kg.
-- **Expected:** The shown price is the 1 kg price in cents divided by 100, with two decimals and a $ sign, for each of the seven coffees.
+- **Expected:** The shown price is the 1 kg price in cents divided by 100, with two decimals and a $ sign, for each of the 24 coffees.
 
 ### TC-TORRA-053 A blend shows several farms
 
@@ -88,7 +88,7 @@
 - **Spec:** tests/ui/coffee.spec.ts
 - **Preconditions:** A clean v1.0 sandbox.
 - **Steps:** 1. Open Sul de Minas. 2. Click All coffees.
-- **Expected:** The address is /torra/shop and seven cards show.
+- **Expected:** The address is /torra/shop and 24 cards show.
 
 ### TC-TORRA-059 A sold-out coffee says so on its page
 

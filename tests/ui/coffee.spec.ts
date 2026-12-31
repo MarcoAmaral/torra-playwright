@@ -158,7 +158,7 @@ test(
     await coffee.goBackToShop();
 
     await expect(page).toHaveURL(/\/torra\/shop$/);
-    await expect(shop.cards).toHaveCount(7);
+    await expect(shop.cards).toHaveCount(coffees.length);
   },
 );
 

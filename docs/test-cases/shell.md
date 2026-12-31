@@ -68,7 +68,7 @@
 - **Spec:** tests/ui/reset.spec.ts
 - **Preconditions:** A v1.0 sandbox. The test resets its data.
 - **Steps:** 1. Open the home page. 2. Open Reset practice data and press Reset. 3. Open the shop.
-- **Expected:** Exactly one POST to /torra/api/sandbox/reset, the dialog closes, the status reads "Practice data reset." and the shop still lists 7 coffees.
+- **Expected:** Exactly one POST to /torra/api/sandbox/reset, the dialog closes, the status reads "Practice data reset." and the shop still lists 24 coffees.
 
 ### TC-TORRA-008 An unknown address shows the not-found page
 
